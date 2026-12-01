@@ -18,6 +18,7 @@ import {
   summarizeInventory,
   validateImportJson,
 } from "./inventario.js";
+import { connectInventory } from "./inventario-servidor.js";
 import {
   analyzeEraFarming,
   analyzeRelicFarming,
@@ -68,7 +69,7 @@ const escapeMap = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": 
 
 const state = {
   data: null, items: new Map(), relics: new Map(), parts: new Map(), partOwners: new Map(), byPart: new Map(),
-  inventory: createEmptyInventory(),
+  inventory: createEmptyInventory(), inventoryServer: null, inventoryLoaded: false,
   pendingImport: null, importError: null, importRawText: "",
   mapRelicId: null, mapPlanetId: null, mapFilter: "Meso",
   view: "warframes", filter: "all", availability: "all",
@@ -1177,8 +1178,8 @@ function renderImportPreviewMarkup() {
       </div>
     </div>
     ${unknown.total > 0 ? `<div class="import-feedback warning">
-      <strong>${unknown.total} ${unknown.total === 1 ? "registro desconhecido será ignorado" : "registros desconhecidos serão ignorados"}</strong>
-      <p>Os identificadores abaixo não constam no catálogo atual e não serão gravados:</p>
+      <strong>${unknown.total} ${unknown.total === 1 ? "registro desconhecido" : "registros desconhecidos"}</strong>
+      <p>${state.inventoryServer ? "Os identificadores abaixo serão preservados no arquivo de itens sem correspondência." : "Os identificadores abaixo não constam no catálogo atual e não serão gravados."}</p>
       <ul class="unknown-list">
         ${unknown.parts.map((id) => `<li>Peça desconhecida: <code>${h(id)}</code></li>`).join("")}
         ${unknown.items.map((id) => `<li>Item desconhecido: <code>${h(id)}</code></li>`).join("")}
@@ -1202,6 +1203,7 @@ function detailImportExport() {
         <p>Inventário atual: ${current.partsTotalUnits} unidades de peças, ${current.itemsCompleted} itens concluídos e ${current.relicTotalCopies} relíquias.</p>
         <div class="import-actions-row">
           <button type="button" class="button button-gold" data-action="exportar-inventario">Baixar JSON do inventário</button>
+          ${state.inventoryServer?.hasBrowserCopy ? '<button type="button" class="button button-quiet" data-action="limpar-copia-navegador">Remover cópia antiga do navegador</button>' : ""}
         </div>
       </section>
       <section class="detail-block">
@@ -1262,6 +1264,12 @@ function notify(message) {
 }
 
 function persistInventory() {
+  if (state.inventoryServer) {
+    state.inventoryServer.save(state.inventory).catch((error) => {
+      notify(`${error.message} Exporte as alterações desta aba antes de recarregar.`);
+    });
+    return;
+  }
   const { ok } = saveInventory(state.inventory);
   if (!ok) {
     notify("O navegador não permitiu salvar. As alterações ficam nesta aba até recarregar.");
@@ -1427,18 +1435,33 @@ async function loadCatalog() {
   const catalog = await response.json();
   buildIndex(catalog);
 
-  const loaded = loadOrMigrateInventory(catalogIndex());
-  state.inventory = loaded.inventory;
-
+  if (!state.inventoryLoaded) {
+    state.inventoryServer = await connectInventory({
+      confirmMigration: () => window.confirm("Encontramos um inventário salvo neste navegador. Criar uma cópia de segurança e migrar para o SQLite?"),
+      onMigration: ({ entrada, gravado, nao_mapeados }) => notify(
+        `Migração concluída. Entrada: ${entrada.soma_quantidades_pecas} peças e ${entrada.soma_quantidades_reliquias} relíquias. `
+        + `Total gravado: ${gravado.soma_quantidades_pecas} peças e ${gravado.soma_quantidades_reliquias} relíquias. `
+        + `${nao_mapeados} entradas sem correspondência preservadas.`),
+      onUnavailable: (error) => notify(error
+        ? `A cópia do navegador foi preservada. ${error.message}`
+        : "Não foi possível consultar a cópia antiga do navegador."),
+    });
+    if (state.inventoryServer) {
+      state.inventory = structuredClone(state.inventoryServer.inventory);
+    } else {
+      const loaded = loadOrMigrateInventory(catalogIndex());
+      state.inventory = loaded.inventory;
+      if (loaded.storageError) {
+        notify("Não foi possível acessar o armazenamento local do navegador.");
+      } else if (loaded.migratedCount > 0) {
+        notify(`Migração local concluída: ${loaded.migratedCount} peças marcadas importadas.`);
+      }
+    }
+    state.inventoryLoaded = true;
+  }
   renderSummary();
   renderControls();
   renderEntries();
-
-  if (loaded.storageError) {
-    notify("Não foi possível acessar o armazenamento local do navegador.");
-  } else if (loaded.migratedCount > 0) {
-    notify(`Migração concluída: ${loaded.migratedCount} ${loaded.migratedCount === 1 ? "peça marcada anteriormente foi importada" : "peças marcadas anteriormente foram importadas"}.`);
-  }
 }
 
 async function refreshCatalog(button) {
@@ -1463,7 +1486,7 @@ async function refreshCatalog(button) {
   }
 }
 
-document.addEventListener("click", (event) => {
+document.addEventListener("click", async (event) => {
   const target = event.target.closest("button");
   if (!target) {
     if (!event.target.closest(".af-select")) closeAllDropdowns();
@@ -1660,10 +1683,34 @@ document.addEventListener("click", (event) => {
       previewImport(textarea ? textarea.value : "");
       break;
     }
+    case "limpar-copia-navegador": {
+      if (state.inventoryServer?.hasBrowserCopy
+          && window.confirm("Remover a cópia antiga do navegador? Confira o inventário migrado antes de prosseguir.")) {
+        try {
+          state.inventoryServer.clearBrowserCopy();
+          renderDetail();
+          notify("Cópia antiga do navegador removida.");
+        } catch (error) {
+          notify(error.message);
+        }
+      }
+      break;
+    }
     case "confirmar-importacao": {
       if (!state.pendingImport) break;
-      state.inventory = state.pendingImport.normalized;
-      persistInventory();
+      if (state.inventoryServer) {
+        target.disabled = true;
+        try {
+          state.inventory = structuredClone(await state.inventoryServer.replace(JSON.parse(state.importRawText)));
+        } catch (error) {
+          notify(error.message);
+          target.disabled = false;
+          break;
+        }
+      } else {
+        state.inventory = state.pendingImport.normalized;
+        persistInventory();
+      }
       state.pendingImport = null;
       state.importError = null;
       state.importRawText = "";
