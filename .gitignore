@@ -1,0 +1,21 @@
+# Acervo bruto (310 MB) e artefatos de build/banco/cache locais
+/imagens-mapa-estelar/
+/warframe-api/target/
+/warframe-api/dados/
+/warframe-api/scripts/cache-drops/
+
+# Bancos locais, logs e variáveis sensíveis
+*.mv.db
+*.trace.db
+*.log
+.env
+.env.*
+
+# Python, SO e editores
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

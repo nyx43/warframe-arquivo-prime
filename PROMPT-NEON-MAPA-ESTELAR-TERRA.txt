@@ -1,0 +1,32 @@
+Quero que você implemente a próxima versão do protótipo do Mapa Estelar do Arquivo Prime. A Terra é o único destino desta entrega, tanto na visão geral do Sistema de Origem quanto na navegação. O objetivo é validar a aparência, a posição dos nós e a transição de câmera antes de adicionar outros planetas.
+
+## Projeto
+
+O workspace está em `/home/joaovt/Área de trabalho/warframe`.
+
+Já existe um protótipo em `/home/joaovt/Área de trabalho/warframe/warframe-api/src/main/resources/static/mapa-estelar-beta/`, servido em `/mapa-estelar-beta/index.html`. Reaproveite a rota e o que já funciona: câmera Three.js, navegação por teclado e toque, prévia do nó, ficha lateral e preferência por movimento reduzido. O trabalho desta entrega é nessa rota experimental. A integração com o catálogo Prime, a arquitetura definitiva e a migração para Rust ficam para depois da validação visual.
+
+## Como interpretar as imagens
+
+- `/home/joaovt/Área de trabalho/warframe/imagens-mapa-estelar/mapas/sistema/sistema-de-origem-guia-oficial.jpg` orienta a visão geral. Use a luz central, o espaço escuro com profundidade, os arcos finos e a posição relativa da Terra à direita do centro. Na visão geral, a Terra deve aparecer pequena e selecionável.
+- `/home/joaovt/Área de trabalho/warframe/imagens-mapa-estelar/mapas/planetas/jupiter-navegacao-forum.png` e `/home/joaovt/Área de trabalho/warframe/imagens-mapa-estelar/mapas/planetas/ceres-update-32.webp` orientam a aproximação. O globo ocupa boa parte da área útil. Os nós aparecem sobre o disco, na borda e ao redor dele, ligados por trajetos finos e irregulares. O nó selecionado precisa se destacar com clareza.
+- `/home/joaovt/Área de trabalho/warframe/imagens-mapa-estelar/mapas/historicos/terra-2017.jpg` é a referência principal para a composição da Terra, a posição dos nós visíveis e a coluna de recursos à direita. A captura é histórica. Use os nomes e IDs do catálogo atual para decidir quais nós entram no protótipo.
+
+Quero que o resultado lembre a navegação do Warframe pela escala, iluminação e distribuição dos nós. Use a identidade do Arquivo Prime para os textos, a navegação, a prévia e a ficha.
+
+## Arte e dados
+
+O acervo está em `/home/joaovt/Área de trabalho/warframe/imagens-mapa-estelar/`. Use o recorte transparente `planetas/recortes-webp/terra.webp`, derivado de arte oficial, como base visual da Terra. Ele pode ser aplicado a um plano voltado para a câmera dentro da cena Three.js. Anime a câmera na aproximação e no retorno. Use as capturas para orientar a composição e posicione os nós como elementos clicáveis na cena.
+
+Na coluna de recursos, use os ícones originais do acervo para Ferrita, Rubedo, Neurôdes e Ampola de Detonite. Consulte `indice-itens-e-planetas.json` pelo nome ou ID do item. O arquivo de Rubedo está indexado como `itens/recursos/tasoma-spore.png`, mas a textura oficial associada é `ComponentRubedo.png`. Copie para a rota experimental apenas os arquivos que ela carrega.
+
+Filtre a Terra por `systemName: "Earth"` no arquivo `/home/joaovt/Área de trabalho/warframe/imagens-mapa-estelar/dados/ExportRegions_en.json`. Use `uniqueName` como ID dos nós. O exportador não traz coordenadas. Posicione manualmente os nós identificáveis na referência da Terra e salve suas posições em coordenadas normalizadas em relação ao globo, para que acompanhem a câmera e o redimensionamento. Para um nó cuja posição não puder ser confirmada, apresente-o na lista de missões com a indicação “posição a validar”.
+
+## Fluxo de revisão
+
+1. Na visão geral, clicar na Terra aproxima a câmera. Ao chegar, aparecem os nós, as conexões e a coluna compacta de recursos.
+2. Passar o mouse ou focar um nó pelo teclado mostra a prévia com nome, tipo, nível e alguns itens. No toque, a prévia precisa ser acessível sem hover.
+3. Abrir a ficha mantém o planeta visível no desktop. Use Lith (`SolNode26`), uma missão de Defesa, para validar o fluxo de recompensas por ondas e rotações. Reaproveite as abas de inimigos e cenário. Identifique claramente qualquer drop, chance ou encontro usado apenas para demonstração.
+4. Deve ser possível fechar a ficha e voltar à visão geral. Teste também em tela estreita e com movimento reduzido.
+
+Entregue a rota navegável e três capturas reais do navegador: visão geral, Terra aproximada e ficha de Lith aberta. Informe quais posições vieram da referência e quais ainda precisam ser validadas. Encerre a entrega nesse ponto e aguarde minha aprovação visual antes de ampliar o mapa.

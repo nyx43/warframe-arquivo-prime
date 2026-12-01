@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f14">
+  <meta name="description" content="Companheiro local de Warframe para coleção Prime, estoque de relíquias e consulta de drops.">
+  <title>Arquivo Prime · Warframe</title>
+  <link rel="stylesheet" href="/arquivo-prime.css">
+  <script type="module" src="/arquivo-prime.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="mobile-topbar">
+      <button type="button" class="icon-btn" data-action="toggle-sidebar" aria-label="Abrir navegação" aria-controls="app-sidebar" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
+      <a class="brand" href="#" aria-label="Arquivo Prime, início">
+        <span class="brand-mark" aria-hidden="true"></span><span>Arquivo <strong>Prime</strong></span>
+      </a>
+      <button type="button" class="button button-quiet mobile-refresh-btn" data-action="abrir-importacao" title="Exportar ou importar JSON">JSON</button>
+    </header>
+
+    <div class="sidebar-backdrop" id="sidebar-backdrop" data-action="close-sidebar" hidden></div>
+
+    <aside class="app-sidebar" id="app-sidebar" aria-label="Navegação principal">
+      <div class="sidebar-brand">
+        <a class="brand" href="#" aria-label="Arquivo Prime, início">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-copy">
+            <span>Arquivo <strong>Prime</strong></span>
+            <small>Linux · Modo Offline</small>
+          </span>
+        </a>
+        <button type="button" class="icon-btn sidebar-close" data-action="close-sidebar" aria-label="Fechar navegação">×</button>
+      </div>
+
+      <nav class="sidebar-nav primary-nav" aria-label="Catálogo e inventário">
+        <div class="nav-group">
+          <span class="nav-group-label">Meu inventário</span>
+          <button type="button" data-view="colecao">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6.5 10 3l7 3.5-7 3.5L3 6.5Z"/><path d="M3 10.5 10 14l7-3.5"/><path d="M3 14.5 10 18l7-3.5"/>
+              </svg>
+            </span>
+            <span class="nav-label">Minha coleção</span>
+            <span class="nav-count" data-nav-count="colecao">0</span>
+          </button>
+          <button type="button" data-view="minhas-reliquias">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+                <path d="M10 2.5 16.5 8 10 17.5 3.5 8 10 2.5Z"/><path d="M3.5 8h13"/>
+              </svg>
+            </span>
+            <span class="nav-label">Minhas relíquias</span>
+            <span class="nav-count" data-nav-count="minhas-reliquias">0</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-group-label">Catálogo Prime</span>
+          <button type="button" data-view="warframes" aria-current="page">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+                <path d="M10 2.5 15 6v4.5c0 3.6-2.2 6-5 7-2.8-1-5-3.4-5-7V6l5-3.5Z"/>
+              </svg>
+            </span>
+            <span class="nav-label">Warframes</span>
+            <span class="nav-count" data-nav-count="warframes">0</span>
+          </button>
+          <button type="button" data-view="armas">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                <path d="M15.5 3.5 5 14M12 3.5h4.5V8M4 15.5l2.5-2.5"/>
+              </svg>
+            </span>
+            <span class="nav-label">Armas</span>
+            <span class="nav-count" data-nav-count="armas">0</span>
+          </button>
+          <button type="button" data-view="companheiros">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7">
+                <circle cx="10" cy="10" r="3"/><path d="M10 3v2M10 15v2M3 10h2M15 10h2"/>
+              </svg>
+            </span>
+            <span class="nav-label">Companheiros</span>
+            <span class="nav-count" data-nav-count="companheiros">0</span>
+          </button>
+          <button type="button" data-view="reliquias">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+                <polygon points="10,2 17,10 10,18 3,10"/>
+              </svg>
+            </span>
+            <span class="nav-label">Relíquias</span>
+            <span class="nav-count" data-nav-count="reliquias">0</span>
+          </button>
+          <button type="button" data-view="mapa">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7">
+                <circle cx="10" cy="10" r="3.5"/><ellipse cx="10" cy="10" rx="8" ry="3.5" transform="rotate(-24 10 10)"/>
+              </svg>
+            </span>
+            <span class="nav-label">Mapa Estelar</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-group-label">Utilitários</span>
+          <button type="button" data-action="abrir-importacao">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 3v9m0 0-3-3m3 3 3-3M4 14v2.5h12V14"/>
+              </svg>
+            </span>
+            <span class="nav-label">Backup JSON</span>
+          </button>
+          <button type="button" data-action="fontes">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                <circle cx="10" cy="10" r="7"/><path d="M10 9v4.5M10 6.5h.01"/>
+              </svg>
+            </span>
+            <span class="nav-label">Fontes e critérios</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="rotation-card" id="rotation-card" data-action="varzia" hidden></button>
+        <button class="button button-quiet refresh" type="button" data-action="atualizar">
+          <span class="status-dot" aria-hidden="true"></span><span id="refresh-label">Atualizar dados</span>
+        </button>
+        <span class="updated" id="updated"></span>
+      </div>
+    </aside>
+
+    <main class="app-main">
+      <div class="workspace">
+        <section id="catalogo" class="catalog" aria-labelledby="catalog-title">
+          <header class="workspace-header">
+            <div class="workspace-title">
+              <p class="workspace-eyebrow" id="workspace-eyebrow">Catálogo Prime</p>
+              <h1 id="catalog-title">Warframes Prime</h1>
+              <p id="catalog-description">Selecione um Warframe para ver as peças e as rotas de farm.</p>
+            </div>
+            <div class="workspace-quick-actions">
+              <button type="button" class="button button-quiet" data-action="exportar-inventario">Exportar JSON</button>
+              <button type="button" class="button button-gold" data-action="abrir-importacao">Importar JSON</button>
+            </div>
+          </header>
+
+          <section class="statistics" id="statistics" aria-label="Resumo do catálogo" hidden></section>
+          <div id="inventory-bar" class="inventory-bar" hidden></div>
+
+          <div class="toolbar" id="toolbar" hidden>
+            <div id="variant-filters" class="segments" aria-label="Filtros"></div>
+            <label class="search">
+              <span class="search-icon" aria-hidden="true"></span>
+              <input id="catalog-search" type="search" aria-label="Pesquisar" placeholder="Buscar Warframe…">
+              <button type="button" class="search-clear" id="search-clear" data-action="limpar-busca" aria-label="Limpar busca" hidden>×</button>
+            </label>
+            <div class="toolbar-selects">
+              <div id="sort-dropdown" class="af-select-host"></div>
+              <div id="availability-dropdown" class="af-select-host"></div>
+            </div>
+          </div>
+
+          <div class="results-meta">
+            <p id="result-count" class="result-count" aria-live="polite"></p>
+            <span class="shortcut-hint">Dica: pressione <kbd>/</kbd> para buscar</span>
+          </div>
+
+          <div id="catalog-grid" class="catalog-grid" aria-busy="true">
+            <div class="empty-state"><strong>Carregando o catálogo oficial…</strong></div>
+          </div>
+
+          <div class="more-row">
+            <button type="button" id="show-more" class="button button-quiet" data-action="mais" hidden>Mostrar mais</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="details" class="details" aria-labelledby="detail-title">
+    <div class="details-toolbar">
+      <button type="button" class="plain-link" id="detail-back" data-action="voltar" hidden>Voltar</button>
+      <button type="button" class="close-button" data-action="fechar" aria-label="Fechar detalhes">×</button>
+    </div>
+    <div id="detail-body"></div>
+  </dialog>
+
+  <p id="notice" class="notice" role="status" hidden></p>
+  <noscript><p class="noscript">Ative o JavaScript para consultar o catálogo.</p></noscript>
+</body>
+</html>

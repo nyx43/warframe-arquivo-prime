@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d13">
+  <title>Mapa Estelar · Sistema de Origem · Arquivo Prime</title>
+  <link rel="stylesheet" href="./mapa.css">
+  <script type="module" src="./mapa.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="brand-icon" aria-hidden="true"></span><span>ARQUIVO <strong>PRIME</strong></span></div>
+    <nav class="breadcrumbs" aria-label="Localização no mapa">
+      <a href="#">Sistema de Origem</a>
+      <a id="planet-crumb" hidden></a>
+      <span id="mission-crumb" aria-current="page" hidden></span>
+    </nav>
+    <span id="data-status" class="test-status"><span aria-hidden="true"></span> Dados oficiais · Digital Extremes</span>
+  </header>
+
+  <main id="map" class="map" data-view="system">
+    <div class="stage">
+      <canvas id="space" aria-hidden="true"></canvas>
+      <canvas id="routes" aria-hidden="true"></canvas>
+      <div id="flat-planets" class="flat-planets" aria-hidden="true"></div>
+      <div class="vignette" aria-hidden="true"></div>
+      <div class="scene-heading">
+        <p id="scene-kicker" class="eyebrow">NAVEGAÇÃO ESTELAR</p>
+        <h1 id="scene-title">Sistema de Origem</h1>
+        <p id="scene-subtitle">19 destinos navegáveis com tabelas oficiais da Digital Extremes.</p>
+      </div>
+      <nav id="planet-nodes" class="planet-nodes" aria-label="Destinos do Sistema de Origem"></nav>
+      <nav id="mission-nodes" class="mission-nodes" aria-label="Nós de missão" hidden></nav>
+      <div class="scene-controls">
+        <a id="back" class="quiet-action" href="#" hidden><span aria-hidden="true">←</span> Voltar ao sistema</a>
+        <span id="render-mode" class="render-mode" hidden>Mapa 2D</span>
+      </div>
+      <aside id="destination" class="destination" aria-label="Destino em destaque">
+        <span class="eyebrow"><i class="key-mark" aria-hidden="true"></i> SISTEMA DE ORIGEM</span>
+        <h2>Terra</h2>
+        <p>Explore os 19 destinos do Sistema de Origem ou comece pela Terra para conferir os drops reais de Lith.</p>
+        <a class="primary-action" href="#terra">Explorar Terra <span aria-hidden="true">↗</span></a>
+      </aside>
+    </div>
+
+    <aside id="node-preview" class="node-preview" aria-label="Prévia da missão" hidden></aside>
+    <aside id="resources" class="resources" aria-label="Recursos e missões" hidden></aside>
+    <section id="mission-panel" class="mission-panel" aria-labelledby="mission-name" hidden></section>
+  </main>
+
+  <footer class="statusbar">
+    <span id="map-context">Sistema de Origem</span>
+    <span id="map-legend"><i class="key-mark" aria-hidden="true"></i> 19 destinos com tabelas oficiais</span>
+    <span class="keyboard-help"><kbd>Tab</kbd> Navegar <kbd>Esc</kbd> Voltar</span>
+  </footer>
+</body>
+</html>

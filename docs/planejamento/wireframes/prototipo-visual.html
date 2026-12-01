@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark" data-lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Protótipo Visual · Arquivo Prime v2 (Planejamento)</title>
+  <style>
+    @font-face{font-family:"DM Sans";src:url("../../../warframe-api/src/main/resources/static/fonts/dm-sans.woff2") format("woff2");font-display:swap;font-weight:100 900}
+    @font-face{font-family:"Barlow Condensed";src:url("../../../warframe-api/src/main/resources/static/fonts/barlow-condensed-600.woff2") format("woff2");font-display:swap;font-weight:600}
+    @font-face{font-family:"Barlow Condensed";src:url("../../../warframe-api/src/main/resources/static/fonts/barlow-condensed-700.woff2") format("woff2");font-display:swap;font-weight:700}
+
+    :root, :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-void: #080d13;
+      --bg-chrome: #0c131a;
+      --bg-panel: rgba(14, 23, 32, 0.93);
+      --bg-panel-alt: rgba(20, 32, 44, 0.96);
+      --bg-inset: #0a1118;
+      --line: #243640;
+      --line-strong: #43555c;
+      --accent-top: #b39764;
+      --text: #ecf1ee;
+      --muted: #a4b4ba;
+      --dim: #718890;
+      --gold: #f0d398;
+      --gold-fill: #e9cf9a;
+      --gold-ink: #151410;
+      --cyan: #a7e0e5;
+      --green: #6fd4a8;
+      --warn: #f5c66c;
+      --danger: #eb8e8e;
+      --purple: #c79ef5;
+      --shadow: 0 12px 36px rgba(0,0,0,0.48);
+      --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+      --body: "DM Sans", system-ui, sans-serif;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg-void: #eef1f4;
+      --bg-chrome: #ffffff;
+      --bg-panel: rgba(255, 255, 255, 0.96);
+      --bg-panel-alt: #f5f8fa;
+      --bg-inset: #e2e8ee;
+      --line: #ccd6df;
+      --line-strong: #93a6b6;
+      --accent-top: #8f6b29;
+      --text: #141c24;
+      --muted: #455664;
+      --dim: #667887;
+      --gold: #845e1a;
+      --gold-fill: #d8b56b;
+      --gold-ink: #151410;
+      --cyan: #146a76;
+      --green: #18754e;
+      --warn: #945d10;
+      --danger: #b53a3a;
+      --purple: #6b3ea8;
+      --shadow: 0 10px 28px rgba(15,28,40,0.10);
+    }
+
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{
+      margin:0;
+      min-height:100vh;
+      font:14px/1.45 var(--body);
+      color:var(--text);
+      background:
+        radial-gradient(ellipse 65% 45% at 62% 0%, rgba(33,63,71,0.22), transparent 70%),
+        var(--bg-void);
+    }
+    button,input,select{font:inherit;color:inherit}
+    button{cursor:pointer}
+    h1,h2,h3,h4,p{margin:0}
+    code{font:500 11px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--cyan)}
+    .num{font-variant-numeric:tabular-nums}
+
+    /* SHELL */
+    .shell{display:grid;grid-template-rows:58px 1fr 34px;min-height:100vh}
+    .shell.immersive .sidebar{display:none}
+    .shell.immersive .workspace{grid-template-columns:1fr}
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;gap:14px;
+      padding:0 18px;background:var(--bg-chrome);border-bottom:1px solid var(--line);
+      position:sticky;top:0;z-index:30;
+    }
+    .brand{display:flex;align-items:center;gap:10px;font:700 21px/1 var(--display);letter-spacing:.11em;white-space:nowrap}
+    .brand strong{color:var(--gold)}
+    .brand-icon,.key-mark{width:17px;height:17px;display:inline-grid;place-items:center;transform:rotate(45deg);border:1px solid var(--accent-top);flex:none}
+    .brand-icon::after{content:"";width:8px;height:8px;border:1px solid var(--accent-top)}
+    .key-mark{width:8px;height:8px;background:var(--gold)}
+    .proto-pill{
+      padding:2px 8px;border:1px solid var(--accent-top);font-size:10px;font-weight:700;
+      letter-spacing:.1em;text-transform:uppercase;color:var(--gold);background:rgba(179,151,100,.10);
+    }
+    .search-box{
+      flex:1;max-width:440px;display:flex;align-items:center;gap:8px;
+      padding:5px 11px;border:1px solid var(--line);background:var(--bg-inset);
+    }
+    .search-box input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:13px}
+    .kbd{padding:1px 6px;border:1px solid var(--line-strong);font-size:11px;color:var(--muted)}
+    .top-actions{display:flex;align-items:center;gap:8px}
+    .chip-btn,.action-btn,.primary-btn{
+      display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:5px 11px;
+      border:1px solid var(--line-strong);background:var(--bg-panel);font-size:12px;font-weight:600;
+    }
+    .chip-btn:hover,.action-btn:hover{border-color:var(--gold);color:var(--gold)}
+    .primary-btn{background:var(--gold-fill);border-color:var(--accent-top);color:var(--gold-ink);font-weight:700}
+    .world-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+    .dot-live{width:7px;height:7px;border-radius:50%;background:var(--green)}
+
+    .workspace{display:grid;grid-template-columns:236px 1fr;min-height:0}
+    .sidebar{
+      background:var(--bg-chrome);border-right:1px solid var(--line);padding:12px 10px;
+      display:flex;flex-direction:column;gap:12px;overflow-y:auto;
+    }
+    .nav-grp{display:grid;gap:3px}
+    .nav-label{padding:2px 8px;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+    .nav-btn{
+      display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+      padding:7px 9px;border:1px solid transparent;background:transparent;text-align:left;
+      font-size:12.5px;font-weight:600;color:var(--muted);border-radius:2px;
+    }
+    .nav-btn:hover{background:var(--bg-inset);color:var(--text)}
+    .nav-btn[aria-current="page"]{
+      border-color:var(--accent-top);background:linear-gradient(90deg,rgba(179,151,100,.16),transparent);
+      color:var(--gold);
+    }
+    .nav-tag{font-size:10px;padding:1px 5px;border:1px solid var(--line);color:var(--cyan)}
+
+    .main{padding:18px 22px 28px;overflow:auto;position:relative}
+    .view-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
+    .eyebrow{display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:700;letter-spacing:.17em;text-transform:uppercase;color:var(--gold)}
+    .view-head h1{font:600 clamp(28px,3.2vw,42px)/.94 var(--display);margin-top:4px}
+    .view-sub{font-size:13px;color:var(--muted);margin-top:3px}
+
+    /* PANELS & CARDS */
+    .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .panel{
+      background:var(--bg-panel);border:1px solid var(--line);border-top:2px solid var(--accent-top);
+      padding:15px 16px;box-shadow:var(--shadow);
+    }
+    .panel h2,.panel h3{font:600 22px/1 var(--display);letter-spacing:.02em;margin-bottom:8px}
+    .kpi-val{font:700 32px/1 var(--display);color:var(--gold);margin:6px 0 4px}
+    .muted{color:var(--muted);font-size:12px}
+    .badge{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border:1px solid var(--line-strong);font-size:10.5px;font-weight:700}
+    .badge.gold{border-color:var(--accent-top);color:var(--gold);background:rgba(179,151,100,.12)}
+    .badge.cyan{border-color:var(--cyan);color:var(--cyan)}
+    .badge.ok{border-color:var(--green);color:var(--green)}
+    .badge.warn{border-color:var(--warn);color:var(--warn)}
+
+    .table{width:100%;border-collapse:collapse;margin-top:8px}
+    .table th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:7px 6px;border-bottom:1px solid var(--line)}
+    .table td{padding:8px 6px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}
+    .item-cell{display:flex;align-items:center;gap:9px;cursor:pointer}
+    .item-cell img{width:28px;height:28px;object-fit:contain;flex:none}
+    .hoverable{border-bottom:1px dashed var(--cyan)}
+
+    /* STAR CHART STAGE */
+    .starchart-box{
+      position:relative;min-height:470px;border:1px solid var(--line);border-top:2px solid var(--accent-top);
+      background:radial-gradient(ellipse at 48% 50%,#1d3d45,#091622 42%,#050a11 86%);
+      overflow:hidden;color:#ecf1ee;box-shadow:var(--shadow);
+    }
+    .chart-toolbar{
+      display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+      padding:9px 12px;background:rgba(8,13,19,0.88);border-bottom:1px solid #283d46;position:relative;z-index:4;
+    }
+    .layer-pills{display:flex;flex-wrap:wrap;gap:6px}
+    .layer-pill{
+      padding:4px 8px;border:1px solid #3c545f;background:#0e1720;color:#b8c9cf;font-size:11px;font-weight:600;
+    }
+    .layer-pill.active{border-color:#f0d398;color:#f0d398;background:#262116}
+    .chart-stage{position:relative;height:420px;display:grid;place-items:center}
+    .planet-hero{position:relative;width:290px;height:290px;display:grid;place-items:center}
+    .planet-hero img.globe{width:240px;height:240px;object-fit:contain;filter:drop-shadow(0 0 28px rgba(103,189,224,0.34))}
+    .map-node{
+      position:absolute;display:inline-flex;align-items:center;gap:6px;transform:translate(-6px,-50%);
+      font-size:11px;font-weight:650;color:#e6f0ef;text-shadow:0 1px 4px #000;
+    }
+    .map-node i{width:10px;height:10px;border:1px solid #dffafa;background:#214552;transform:rotate(45deg);display:block}
+    .map-node.goal i{background:#f0d398;border-color:#fff5d6;box-shadow:0 0 14px #f0d398}
+    .map-node.fissure i{background:#6fd4a8;border-color:#d8ffed;box-shadow:0 0 12px #6fd4a8}
+    .map-floating{
+      position:absolute;top:16px;right:16px;width:240px;padding:12px;
+      background:rgba(14,23,32,0.92);border:1px solid #43555c;border-top:2px solid #b39764;color:#ecf1ee;
+    }
+    .map-legend{
+      position:absolute;bottom:14px;left:14px;padding:8px 11px;background:rgba(12,19,26,0.9);
+      border:1px solid #314752;font-size:11px;display:flex;flex-wrap:wrap;gap:12px;color:#c7d6da;
+    }
+    .editor-bar{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;
+      background:rgba(53,43,24,0.92);border-bottom:1px solid #b39764;color:#ffe6b3;font-size:12px;
+    }
+
+    /* IN-GAME MOD CARD */
+    .mod-layout{display:grid;grid-template-columns:250px 1fr;gap:20px;align-items:start}
+    .mod-card{
+      width:236px;padding:12px;border:2px solid #b9c8d2;border-radius:6px;
+      background:linear-gradient(180deg,#2c363e 0%,#161c22 52%,#1c2329 100%);
+      color:#f3f5f6;box-shadow:0 14px 30px rgba(0,0,0,0.55);position:relative;
+    }
+    .mod-card[data-rarity="rare"]{
+      border-color:#e2be6f;background:linear-gradient(180deg,#3d311b 0%,#1b1710 55%,#261f14 100%);
+    }
+    .mod-card[data-rarity="primed"]{
+      border-color:#cfe5f5;background:linear-gradient(180deg,#304352 0%,#141d24 55%,#1b2630 100%);
+    }
+    .mod-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;font-weight:700}
+    .mod-drain{padding:2px 8px;background:rgba(0,0,0,0.55);border:1px solid rgba(255,255,255,0.28);font-variant-numeric:tabular-nums}
+    .mod-art{width:100%;height:122px;object-fit:cover;border:1px solid rgba(255,255,255,0.22);display:block}
+    .mod-body{text-align:center;padding:10px 6px 8px}
+    .mod-body h4{font:700 22px/1 var(--display);color:#f3d28f;margin-bottom:5px}
+    .mod-body p{font-size:12px;line-height:1.32;color:#e5ecec;min-height:48px}
+    .mod-slot{
+      margin:6px auto 8px;width:fit-content;padding:2px 14px;border:1px solid rgba(255,255,255,0.3);
+      background:rgba(0,0,0,0.35);font-size:10.5px;font-weight:700;letter-spacing:.12em;
+    }
+    .mod-ranks{display:flex;justify-content:center;gap:5px}
+    .mod-ranks span{width:8px;height:8px;border-radius:50%;border:1px solid #6fb5d6;background:#101a22}
+    .mod-ranks span.on{background:#82e3ff;box-shadow:0 0 8px #82e3ff}
+
+    /* HOVER POPOVER */
+    .hover-card{
+      position:fixed;z-index:90;width:270px;padding:12px;background:var(--bg-panel-alt);
+      border:1px solid var(--border-strong);border-top:2px solid var(--gold);box-shadow:var(--shadow);pointer-events:none;
+    }
+    .hover-head{display:flex;gap:10px;align-items:center}
+    .hover-head img{width:54px;height:54px;object-fit:contain;background:var(--bg-inset);padding:4px;border:1px solid var(--line)}
+
+    .bar-track{height:7px;background:var(--bg-inset);border:1px solid var(--line);margin-top:6px;overflow:hidden}
+    .bar-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--gold))}
+
+    .statusbar{
+      display:flex;align-items:center;justify-content:space-between;padding:0 18px;
+      background:var(--bg-chrome);border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);
+    }
+
+    @media (max-width:960px){
+      .workspace{grid-template-columns:1fr}
+      .sidebar{display:none}
+      .grid-3,.grid-2,.mod-layout{grid-template-columns:1fr}
+      .world-pill{display:none}
+    }
+  </style>
+</head>
+<body>
+<div id="shell" class="shell">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="brand"><span class="brand-icon"></span><span>ARQUIVO <strong>PRIME</strong></span></div>
+      <span class="proto-pill" data-i18n="protoTag">Protótipo Visual v2</span>
+    </div>
+    <label class="search-box">
+      <span class="muted">Buscar</span>
+      <input id="global-search" type="search" placeholder="Warframe, Mod, Relíquia, Recurso, Nó (ex: Reflex Guard, Lith)..." />
+      <span class="kbd">Ctrl+K</span>
+    </label>
+    <div class="top-actions">
+      <span class="world-pill"><span class="dot-live"></span><span data-i18n="worldPill">Cetus: Dia 34m · Baro: 2d 6h</span></span>
+      <button id="toggle-lang" class="chip-btn" type="button">Idioma: PT-BR</button>
+      <button id="toggle-theme" class="chip-btn" type="button">Tema: Escuro</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Navegação principal">
+      <div class="nav-grp">
+        <span class="nav-label" data-i18n="grpGeral">Geral</span>
+        <button class="nav-btn" data-screen="dashboard" aria-current="page"><span data-i18n="navDash">Dashboard</span><span class="nav-tag">v1.0</span></button>
+        <button class="nav-btn" data-screen="mapa"><span data-i18n="navMap">Mapa Estelar</span><span class="nav-tag">3D/2D</span></button>
+        <button class="nav-btn" data-screen="mundo"><span data-i18n="navWorld">Mundo ao Vivo</span><span class="nav-tag">WS</span></button>
+      </div>
+      <div class="nav-grp">
+        <span class="nav-label" data-i18n="grpEncic">Enciclopédia &amp; Wiki</span>
+        <button class="nav-btn" data-screen="catalogo"><span data-i18n="navCat">Busca &amp; Catálogo</span></button>
+        <button class="nav-btn" data-screen="mod"><span data-i18n="navMod">Mods &amp; Equipamentos</span><span class="nav-tag">Carta</span></button>
+      </div>
+      <div class="nav-grp">
+        <span class="nav-label" data-i18n="grpProg">Meu Progresso</span>
+        <button class="nav-btn" data-screen="inventario"><span data-i18n="navInv">Inventário &amp; Coleção</span></button>
+        <button class="nav-btn" data-screen="reliquias"><span data-i18n="navRel">Relíquias &amp; Simulador</span></button>
+        <button class="nav-btn" data-screen="forja"><span data-i18n="navForge">Forja &amp; Maestria</span></button>
+      </div>
+      <div class="nav-grp">
+        <span class="nav-label" data-i18n="grpStrat">Estratégia &amp; Mercado</span>
+        <button class="nav-btn" data-screen="planejador"><span data-i18n="navPlan">Planejador de Farm</span><span class="nav-tag">Ef/h</span></button>
+        <button class="nav-btn" data-screen="economia"><span data-i18n="navEco">Economia (Market v2)</span></button>
+      </div>
+      <div class="nav-grp">
+        <span class="nav-label" data-i18n="grpSys">Sistema</span>
+        <button class="nav-btn" data-screen="config"><span data-i18n="navCfg">Config &amp; Backups</span></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- 1. DASHBOARD -->
+      <section data-view="dashboard">
+        <div class="view-head">
+          <div>
+            <p class="eyebrow"><i class="key-mark"></i><span data-i18n="dashEye">Visão Geral da Operação</span></p>
+            <h1 data-i18n="dashTitle">Dashboard Tenno</h1>
+            <p class="view-sub">Estado unificado sincronizado com <code>usuario.db</code>, <code>catalogo.db</code> e cache local.</p>
+          </div>
+          <button class="primary-btn" onclick="go('mapa')">Abrir Mapa Estelar ↗</button>
+        </div>
+        <div class="grid-3">
+          <article class="panel">
+            <p class="eyebrow">Lista de Desejos</p>
+            <div class="kpi-val num">3 metas</div>
+            <p class="muted"><strong>Gauss Prime</strong> (3/4 peças) · <strong>Acceltra Prime</strong> (2/4)</p>
+            <div class="bar-track"><div class="bar-fill" style="width:68%"></div></div>
+          </article>
+          <article class="panel">
+            <p class="eyebrow">Prontos na Forja</p>
+            <div class="kpi-val num">4 itens</div>
+            <p class="muted">2 Warframes e 2 Armas com todas as peças e recursos em estoque.</p>
+          </article>
+          <article class="panel">
+            <p class="eyebrow">Excedente p/ Venda</p>
+            <div class="kpi-val num">~345 pl</div>
+            <p class="muted">Reserva da coleção protegida · Alternativa: <strong>415 Ducats</strong></p>
+          </article>
+        </div>
+        <div class="panel" style="margin-top:14px">
+          <h3>Recomendações do Planejador Agora (Eficiência por Hora + Fissuras Ativas)</h3>
+          <table class="table">
+            <thead><tr><th>Missão / Planeta</th><th>Meta Atendida</th><th>Eficiência Est.</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>Void · Ukko</strong> <small class="muted">(Captura · ~1,5 min)</small></td>
+                <td>Meso G8 (Gauss Prime Sistemas)</td>
+                <td class="num"><strong>3,1 relíquias/h</strong> <small class="muted">(8,33%/run)</small></td>
+                <td><span class="badge ok">Ótima p/ hora</span></td>
+                <td><button class="action-btn" onclick="go('mapa')">Ver no Mapa</button></td>
+              </tr>
+              <tr>
+                <td><strong>Terra · Lith</strong> <small class="muted">(Defesa · Fissura Lith Ativa)</small></td>
+                <td>Abrir 2× Lith C15 em estoque</td>
+                <td class="num">19,0% / peça (Radiante)</td>
+                <td><span class="badge cyan">Fissura compatível</span></td>
+                <td><button class="action-btn" onclick="go('reliquias')">Simular</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2. MAPA ESTELAR + CAMADAS + EDITOR -->
+      <section data-view="mapa" hidden>
+        <div class="view-head">
+          <div>
+            <p class="eyebrow"><i class="key-mark"></i>Sistema de Origem Unificado</p>
+            <h1>Mapa Estelar · Terra</h1>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button id="btn-editor" class="action-btn" type="button">Modo Editor Visual</button>
+            <button id="btn-immersive" class="primary-btn" type="button">Modo Imersivo (Tela Cheia)</button>
+          </div>
+        </div>
+        <div class="starchart-box">
+          <div id="editor-bar" class="editor-bar" hidden>
+            <span><strong>MODO EDITOR ATIVO:</strong> Arraste nós, posicione nós a validar ou clique em arestas. Layouts são cosméticos e salvos em <code>usuario.db</code>.</span>
+            <div style="display:flex;gap:6px">
+              <button class="chip-btn" type="button">Desfazer</button>
+              <button class="chip-btn" type="button">Refazer</button>
+              <button class="chip-btn" type="button">Restaurar padrão</button>
+              <button class="primary-btn" type="button">Salvar layout</button>
+            </div>
+          </div>
+          <div class="chart-toolbar">
+            <div class="layer-pills" aria-label="Camadas independentes do Mapa Estelar">
+              <button class="layer-pill active" onclick="this.classList.toggle('active')">Camada: Recursos</button>
+              <button class="layer-pill active" onclick="this.classList.toggle('active')">Camada: Drops</button>
+              <button class="layer-pill active" onclick="this.classList.toggle('active')">Camada: Fissuras</button>
+              <button class="layer-pill active" onclick="this.classList.toggle('active')">Camada: Objetivos de Farm</button>
+              <button class="layer-pill" onclick="this.classList.toggle('active')">Camada: Progresso</button>
+              <button class="layer-pill" onclick="this.classList.toggle('active')">Camada: Eventos</button>
+            </div>
+            <span class="muted" style="color:#a7e0e5">Passe o mouse nos nós · Clique p/ abrir</span>
+          </div>
+          <div class="chart-stage">
+            <div class="planet-hero">
+              <img class="globe" src="../../../warframe-api/src/main/resources/static/mapa-estelar-beta/assets/planetas/terra.webp" alt="Terra">
+              <span class="map-node" style="left:54%;top:8%"><i></i>Eurasia</span>
+              <span class="map-node" style="left:34%;top:22%"><i></i>Plains of Eidolon</span>
+              <span class="map-node fissure" style="left:16%;top:35%"><i></i>Mariana · Fissura Lith</span>
+              <span class="map-node goal" style="left:19%;top:66%"><i></i>Lith · Meta Ativa</span>
+              <span class="map-node" style="left:78%;top:46%"><i></i>Cervantes</span>
+              <span class="map-node" style="left:75%;top:64%"><i></i>Oro</span>
+            </div>
+            <aside class="map-floating">
+              <p class="eyebrow">Recursos · Terra</p>
+              <div style="display:grid;gap:7px;margin-top:8px;font-size:12px">
+                <div class="item-cell" data-hover="ferrite"><img src="../../../imagens-mapa-estelar/itens/recursos/ferrite.png" alt=""><span>Ferrita</span></div>
+                <div class="item-cell" data-hover="rubedo"><img src="../../../imagens-mapa-estelar/itens/recursos/tasoma-spore.png" alt=""><span>Rubedo</span></div>
+                <div class="item-cell" data-hover="neurodes"><img src="../../../imagens-mapa-estelar/itens/recursos/neurodes.png" alt=""><span>Neurôdes</span></div>
+                <div class="item-cell" data-hover="detonite"><img src="../../../imagens-mapa-estelar/itens/recursos/detonite-ampule.png" alt=""><span>Ampola de Detonite</span></div>
+              </div>
+            </aside>
+            <div class="map-legend">
+              <span>◆ Padrão/Defesa</span>
+              <span style="color:#f0d398">◆ Objetivo de Farm</span>
+              <span style="color:#6fd4a8">◆ Fissura Compatível</span>
+              <span>● Chefe</span>
+              <span>▲ Paisagem Livre</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ENCICLOPÉDIA & CATÁLOGO -->
+      <section data-view="catalogo" hidden>
+        <div class="view-head">
+          <div><p class="eyebrow"><i class="key-mark"></i>Motor Canônico + FTS5 Offline</p><h1>Enciclopédia &amp; Catálogo Global</h1></div>
+        </div>
+        <div class="panel">
+          <p class="muted" style="margin-bottom:10px">Passe o mouse sobre qualquer item abaixo para testar o <strong>Hover Card rico</strong> e clique para abrir sua ficha dedicada.</p>
+          <table class="table">
+            <thead><tr><th>Item</th><th>Tipo</th><th>Origem / Status</th><th>Posse</th><th>Market (Mediana)</th></tr></thead>
+            <tbody>
+              <tr onclick="go('mod')">
+                <td><div class="item-cell hoverable" data-hover="parry"><img src="../../../imagens-mapa-estelar/itens/mods/parry.jpg" alt=""><strong>Mod · Parry / Reflex Guard</strong></div></td>
+                <td>Mod (Incomum)</td><td>Terra · Lith (Rot A)</td><td class="num">3 un.</td><td class="num">4 pl</td>
+              </tr>
+              <tr onclick="go('mod')">
+                <td><div class="item-cell hoverable" data-hover="gauss"><img src="../../../imagens-mapa-estelar/itens/warframes/gauss-prime.png" alt=""><strong>Gauss Prime</strong></div></td>
+                <td>Warframe Prime</td><td><span class="badge gold">Lista de Desejos</span></td><td class="num">3/4 peças</td><td class="num">65 pl (set)</td>
+              </tr>
+              <tr onclick="go('reliquias')">
+                <td><div class="item-cell hoverable" data-hover="lith"><img src="../../../imagens-mapa-estelar/itens/reliquias/reliclitha.png" alt=""><strong>Relíquia Lith C15</strong></div></td>
+                <td>Relíquia Lith</td><td><span class="badge ok">Em rotação</span></td><td class="num">5 Int / 2 Rad</td><td class="num">3 pl</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. FICHA DE ITEM + CARTA DE MOD INTERATIVA -->
+      <section data-view="mod" hidden>
+        <div class="view-head">
+          <div><p class="eyebrow"><i class="key-mark"></i>Enciclopédia · Carta Completa de Mod</p><h1>Mod · Parry / Reflex Guard</h1></div>
+          <button class="action-btn" onclick="go('mapa')">Ver onde dropa no Mapa ↗</button>
+        </div>
+        <div class="panel mod-layout">
+          <div>
+            <div id="demo-mod-card" class="mod-card" data-rarity="uncommon">
+              <div class="mod-top"><span style="font-size:10px;opacity:.8">MOD · CORPO A CORPO</span><span class="mod-drain" id="mod-drain">7 ▾</span></div>
+              <img class="mod-art" src="../../../imagens-mapa-estelar/itens/mods/parry.jpg" alt="Parry">
+              <div class="mod-body">
+                <h4 id="mod-title">Parry</h4>
+                <p id="mod-desc">+96% de chance de abrir inimigos a Finalizações ao bloquear golpes corpo a corpo</p>
+                <div class="mod-slot">MELEE</div>
+                <div id="mod-ranks" class="mod-ranks"></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h3>Simulação de Rank &amp; Molduras</h3>
+            <p class="muted">Dados extraídos de <code>ExportUpgrades</code> e artes locais de <code>itens/mods/</code>.</p>
+            <div style="margin:12px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+              <label>Rank: <strong id="rank-lbl" class="num">5</strong>/5
+                <input id="rank-slider" type="range" min="0" max="5" value="5" style="vertical-align:middle;margin-left:8px">
+              </label>
+              <button class="chip-btn" onclick="setModRarity('uncommon')">Moldura Incomum</button>
+              <button class="chip-btn" onclick="setModRarity('rare')">Moldura Rara</button>
+              <button class="chip-btn" onclick="setModRarity('primed')">Moldura Primed</button>
+            </div>
+            <h3 style="margin-top:14px">Onde Dropa (Fontes Oficiais + Retratos de Inimigos)</h3>
+            <table class="table">
+              <thead><tr><th>Fonte</th><th>Rotação / Inimigo</th><th>Chance</th></tr></thead>
+              <tbody>
+                <tr><td>Terra · Lith (Defesa)</td><td>Rotação A</td><td class="num">9,09%</td></tr>
+                <tr><td><div class="item-cell"><img src="../../../imagens-mapa-estelar/itens/interface/grineer.png" alt=""><span>Lancer Grineer (Retrato Wiki cacheado quando disponível)</span></div></td><td>Drop de unidade</td><td class="num">0,45%</td></tr>
+              </tbody>
+            </table>
+            <p class="muted" style="margin-top:10px">Atribuição: resumos complementares de inimigos via Warframe Wiki (CC BY-SA).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. INVENTÁRIO & COLEÇÃO -->
+      <section data-view="inventario" hidden>
+        <div class="view-head">
+          <div><p class="eyebrow"><i class="key-mark"></i>usuario.db · IDs Canônicos</p><h1>Inventário &amp; Coleção</h1></div>
+        </div>
+        <div class="panel">
+          <h3>Separação Automática: Reserva de Coleção vs. Excedente de Venda</h3>
+          <table class="table">
+            <thead><tr><th>Peça</th><th>Qtd Total</th><th>Reservado Coleção/Forja</th><th>Disponível p/ Venda</th><th>Ação</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><div class="item-cell"><img src="../../../imagens-mapa-estelar/itens/warframes/mag-prime.png" alt=""><strong>Mag Prime · Diagrama</strong></div></td>
+                <td class="num">1</td><td><span class="badge gold">1 reservado</span></td><td class="num">0</td><td><button class="chip-btn">+ / -</button></td>
+              </tr>
+              <tr>
+                <td><div class="item-cell"><img src="../../../imagens-mapa-estelar/itens/warframes/gauss-prime.png" alt=""><strong>Gauss Prime · Chassi</strong></div></td>
+                <td class="num">3</td><td><span class="badge gold">1 reservado</span></td><td><span class="badge ok">2 para venda (~24 pl)</span></td><td><button class="chip-btn">+ / -</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. RELÍQUIAS & SIMULADOR -->
+      <section data-view="reliquias" hidden>
+        <div class="view-head">
+          <div><p class="eyebrow"><i class="key-mark"></i>Probabilidade Real de Esquadrão</p><h1>Relíquias &amp; Simulador</h1></div>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Parâmetros do Simulador</h3>
+            <p class="muted" style="margin-bottom:10px">Distingue tamanho do esquadrão do número de missões.</p>
+            <div style="display:grid;gap:10px">
+              <label>Chance individual:
+                <select id="sim-p" style="background:var(--bg-inset);border:1px solid var(--line);padding:4px 8px">
+                  <option value="0.02">2% (Rara · Intacta)</option>
+                  <option value="0.04">4% (Rara · Excepcional)</option>
+                  <option value="0.06">6% (Rara · Impecável)</option>
+                  <option value="0.10" selected>10% (Rara · Radiante)</option>
+                </select>
+              </label>
+              <label>Jogadores com mesma relíquia (1–4):
+                <select id="sim-k" style="background:var(--bg-inset);border:1px solid var(--line);padding:4px 8px">
+                  <option value="1">1 jogador (Solo)</option>
+                  <option value="2">2 jogadores (2-rad)</option>
+                  <option value="3">3 jogadores (3-rad)</option>
+                  <option value="4" selected>4 jogadores (Radshare completo)</option>
+                </select>
+              </label>
+              <label>Missões realizadas: <strong id="sim-m-lbl" class="num">8</strong>
+                <input id="sim-m" type="range" min="1" max="20" value="8" style="width:100%">
+              </label>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Resultado Estatístico</h3>
+            <div class="grid-2" style="margin-top:8px">
+              <div><span class="muted">Chance em 1 missão</span><div id="sim-one" class="kpi-val num">34,39%</div></div>
+              <div><span class="muted">Chance acumulada</span><div id="sim-cum" class="kpi-val num">96,57%</div></div>
+              <div><span class="muted">Relíquias do grupo</span><div id="sim-tot" class="kpi-val num">32</div></div>
+              <div><span class="muted">Missões p/ 95%</span><div id="sim-95" class="kpi-val num">8</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. FORJA & MAESTRIA -->
+      <section data-view="forja" hidden>
+        <div class="view-head"><div><p class="eyebrow"><i class="key-mark"></i>Receitas + Progresso Manual</p><h1>Forja &amp; Maestria (MR 24)</h1></div></div>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Prontos na Forja</h3>
+            <p class="muted">Calculado pelo estoque em <code>usuario.db</code> + receitas em <code>catalogo.db</code>.</p>
+            <table class="table">
+              <tbody>
+                <tr><td><strong>Mag Prime</strong></td><td><span class="badge ok">4/4 peças + recursos</span></td><td><button class="primary-btn">Marcar construído</button></td></tr>
+                <tr><td><strong>Burston Prime</strong></td><td><span class="badge warn">Falta 1× Cano</span></td><td><button class="action-btn" onclick="go('planejador')">Planejar</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <h3>Rastreador de Maestria</h3>
+            <div class="kpi-val num">412 / 685</div>
+            <p class="muted">Registro manual / importado (sem leitura da memória do jogo).</p>
+            <div class="bar-track"><div class="bar-fill" style="width:60%"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. PLANEJADOR DE FARM -->
+      <section data-view="planejador" hidden>
+        <div class="view-head"><div><p class="eyebrow"><i class="key-mark"></i>Eficiência por Hora &amp; Multi-Metas</p><h1>Planejador de Farm</h1></div></div>
+        <div class="panel">
+          <p class="muted" style="margin-bottom:8px">Compara taxa real por hora considerando duração da missão e rotações AABC (não apenas % bruta).</p>
+          <table class="table">
+            <thead><tr><th>Missão</th><th>Chance/Drop</th><th>Duração Est.</th><th>Esperado / Hora</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><strong>Void · Ukko (Captura)</strong></td><td class="num">8,33%</td><td class="num">2 min</td><td class="num"><strong style="color:var(--green)">2,50 / h</strong></td><td><button class="primary-btn" onclick="go('mapa')">Acender no Mapa</button></td></tr>
+              <tr><td><strong>Saturno · Helene (Defesa Rot C)</strong></td><td class="num">20,00%</td><td class="num">20 min</td><td class="num">0,60 / h</td><td><button class="action-btn" onclick="go('mapa')">Ver nó</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 9. ECONOMIA MARKET v2 -->
+      <section data-view="economia" hidden>
+        <div class="view-head"><div><p class="eyebrow"><i class="key-mark"></i>warframe.market API v2 · Rate limit ≤ 3 req/s</p><h1>Economia &amp; Platina/Ducat</h1></div></div>
+        <div class="panel">
+          <p class="muted" style="margin-bottom:8px">Snapshot cacheado em <code>cache.db</code> (última coleta: há 11 min). Falhas no Market nunca travam o aplicativo.</p>
+          <table class="table">
+            <thead><tr><th>Excedente p/ Venda</th><th>Menor</th><th>Mediana</th><th>Venda Rápida</th><th>Set vs Peças</th><th>Plat/Ducat</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Gauss Prime · Chassi</strong> (×2)</td><td class="num">10 pl</td><td class="num"><strong>12 pl</strong></td><td class="num">9 pl</td><td>Set 65 vs 58 pl</td><td class="num"><span class="badge ok">0,27 pl/ducat</span></td></tr>
+              <tr><td><strong>Lex Prime · Cano</strong> (×4)</td><td class="num">2 pl</td><td class="num">3 pl</td><td class="num">1 pl</td><td>—</td><td class="num"><span class="badge warn">0,06 (→ Ducats)</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 10. MUNDO AO VIVO & CONFIG -->
+      <section data-view="mundo" hidden>
+        <div class="view-head"><div><p class="eyebrow"><i class="key-mark"></i>WorldState · Cache 3 min</p><h1>Mundo em Tempo Real</h1></div></div>
+        <div class="grid-3">
+          <div class="panel"><h3>Terra · Planícies</h3><div class="kpi-val">Dia</div><p class="muted">Restam 34 min · Caçadas ativas</p></div>
+          <div class="panel"><h3>Fissura Compatível</h3><div class="kpi-val">Lith</div><p class="muted">Terra · Mariana (Extermínio) · Você tem 5× Lith C15</p></div>
+          <div class="panel"><h3>Baro Ki'Teer</h3><div class="kpi-val num">2d 6h</div><p class="muted">Chega em Relay Orcus (Plutão)</p></div>
+        </div>
+      </section>
+
+      <section data-view="config" hidden>
+        <div class="view-head"><div><p class="eyebrow"><i class="key-mark"></i>Multiplataforma Windows &amp; Linux · 3 Bancos</p><h1>Configurações &amp; Backups</h1></div></div>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Idioma &amp; Aparência</h3>
+            <p class="muted">Trocar o idioma nunca altera os IDs canônicos salvos no banco.</p>
+            <div style="display:grid;gap:8px;margin-top:10px;font-size:13px">
+              <div>Idioma da Interface: <strong>PT-BR</strong> (extensível)</div>
+              <div>Idioma de Itens / Missões: <strong>PT-BR / EN independente</strong></div>
+              <div>Bancos: <code>usuario.db</code> · <code>catalogo.db</code> · <code>cache.db</code></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Migração Segura &amp; Backups</h3>
+            <p class="muted">Backup automático em XDG Data / AppData antes de migrar <code>localStorage</code>. Chaves antigas só são removidas após confirmação explícita.</p>
+            <div style="margin-top:10px;display:flex;gap:8px"><button class="primary-btn">Criar Backup Agora</button><button class="action-btn">Exportar JSON v2</button></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="statusbar">
+    <span>Arquivo Prime v2 · Protótipo Navegável das Telas Finais</span>
+    <span><span class="kbd">Dark/Light</span> <span class="kbd">PT/EN</span> · Estética baseada no Mapa Estelar</span>
+  </footer>
+</div>
+
+<div id="hover-card" class="hover-card" hidden>
+  <div class="hover-head">
+    <img id="hc-img" src="" alt="">
+    <div><strong id="hc-title">Item</strong><small id="hc-sub" class="muted" style="display:block"></small></div>
+  </div>
+  <p id="hc-desc" class="muted" style="margin-top:8px"></p>
+</div>
+
+<script>
+  const views = [...document.querySelectorAll("[data-view]")];
+  const navBtns = [...document.querySelectorAll(".nav-btn[data-screen]")];
+  const shell = document.getElementById("shell");
+
+  window.go = function(screen) {
+    views.forEach(v => v.hidden = v.dataset.view !== screen);
+    navBtns.forEach(b => b.setAttribute("aria-current", b.dataset.screen === screen ? "page" : "false"));
+    if (screen !== "mapa") shell.classList.remove("immersive");
+  };
+  navBtns.forEach(b => b.addEventListener("click", () => go(b.dataset.screen)));
+
+  document.getElementById("btn-immersive").addEventListener("click", () => {
+    const imm = shell.classList.toggle("immersive");
+    document.getElementById("btn-immersive").textContent = imm ? "Sair do Modo Imersivo" : "Modo Imersivo (Tela Cheia)";
+  });
+  document.getElementById("btn-editor").addEventListener("click", () => {
+    const ed = document.getElementById("editor-bar");
+    ed.hidden = !ed.hidden;
+  });
+
+  // Theme toggle
+  document.getElementById("toggle-theme").addEventListener("click", (e) => {
+    const root = document.documentElement;
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    e.currentTarget.textContent = next === "dark" ? "Tema: Escuro" : "Tema: Claro";
+  });
+
+  // Language preview toggle
+  const i18nEn = { protoTag:"Visual Prototype v2", worldPill:"Cetus: Day 34m · Baro: 2d 6h", dashEye:"Operations Overview", dashTitle:"Tenno Dashboard", navDash:"Dashboard", navMap:"Star Chart", navWorld:"Live World", navCat:"Search & Catalog", navMod:"Mods & Gear", navInv:"Inventory & Collection", navRel:"Relics & Simulator", navForge:"Foundry & Mastery", navPlan:"Farm Planner", navEco:"Economy (Market v2)", navCfg:"Settings & Backups" };
+  const i18nPt = { protoTag:"Protótipo Visual v2", worldPill:"Cetus: Dia 34m · Baro: 2d 6h", dashEye:"Visão Geral da Operação", dashTitle:"Dashboard Tenno", navDash:"Dashboard", navMap:"Mapa Estelar", navWorld:"Mundo ao Vivo", navCat:"Busca & Catálogo", navMod:"Mods & Equipamentos", navInv:"Inventário & Coleção", navRel:"Relíquias & Simulador", navForge:"Forja & Maestria", navPlan:"Planejador de Farm", navEco:"Economia (Market v2)", navCfg:"Config & Backups" };
+  document.getElementById("toggle-lang").addEventListener("click", (e) => {
+    const root = document.documentElement;
+    const next = root.dataset.lang === "pt" ? "en" : "pt";
+    root.dataset.lang = next;
+    const dict = next === "en" ? i18nEn : i18nPt;
+    for (const el of document.querySelectorAll("[data-i18n]")) {
+      if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n];
+    }
+    e.currentTarget.textContent = next === "en" ? "Language: EN" : "Idioma: PT-BR";
+  });
+
+  // Mod rank simulator
+  function renderMod(rank) {
+    document.getElementById("rank-lbl").textContent = rank;
+    document.getElementById("mod-drain").textContent = `${2 + rank} ▾`;
+    const pct = 16 + rank * 16;
+    document.getElementById("mod-desc").textContent = `+${pct}% de chance de abrir inimigos a Finalizações ao bloquear golpes corpo a corpo`;
+    document.getElementById("mod-ranks").innerHTML = Array.from({length: 5}, (_, i) => `<span class="${i < rank ? "on" : ""}"></span>`).join("");
+  }
+  window.setModRarity = function(r) { document.getElementById("demo-mod-card").dataset.rarity = r; };
+  document.getElementById("rank-slider").addEventListener("input", (e) => renderMod(Number(e.target.value)));
+  renderMod(5);
+
+  // Relic simulator
+  function updateSim() {
+    const p = Number(document.getElementById("sim-p").value);
+    const k = Number(document.getElementById("sim-k").value);
+    const m = Number(document.getElementById("sim-m").value);
+    document.getElementById("sim-m-lbl").textContent = m;
+    const one = 1 - Math.pow(1 - p, k);
+    const cum = 1 - Math.pow(1 - p, k * m);
+    const n95 = Math.ceil(Math.log(0.05) / (k * Math.log(1 - p)));
+    document.getElementById("sim-one").textContent = `${(one * 100).toFixed(2).replace(".", ",")}%`;
+    document.getElementById("sim-cum").textContent = `${(cum * 100).toFixed(2).replace(".", ",")}%`;
+    document.getElementById("sim-tot").textContent = k * m;
+    document.getElementById("sim-95").textContent = n95;
+  }
+  ["sim-p","sim-k","sim-m"].forEach(id => document.getElementById(id).addEventListener("input", updateSim));
+  updateSim();
+
+  // Hover card preview
+  const hoverData = {
+    parry: { title: "Mod · Parry", sub: "Corpo a Corpo · Dreno base 2", desc: "Abre inimigos para ataques de Finalização ao bloquear. Clique para abrir a Carta completa e drops.", img: "../../../imagens-mapa-estelar/itens/mods/parry.jpg" },
+    gauss: { title: "Gauss Prime", sub: "Warframe · Lista de Desejos (3/4)", desc: "Falta 1× Sistemas (Meso G8). Mediana do set completo: 65 pl.", img: "../../../imagens-mapa-estelar/itens/warframes/gauss-prime.png" },
+    lith: { title: "Relíquia Lith C15", sub: "Em rotação · Posse: 5 Int / 2 Rad", desc: "Dropa na Terra (Lith, Cambria, Everest) e Void (Hepit). Clique para simular.", img: "../../../imagens-mapa-estelar/itens/reliquias/reliclitha.png" },
+    ferrite: { title: "Ferrita", sub: "Recurso comum · Terra / Mercúrio / Void", desc: "Usado em dezenas de receitas da Forja.", img: "../../../imagens-mapa-estelar/itens/recursos/ferrite.png" },
+    rubedo: { title: "Rubedo", sub: "Recurso cristalino · Terra / Europa / Void", desc: "Material frequente em Warframes e armas iniciais.", img: "../../../imagens-mapa-estelar/itens/recursos/tasoma-spore.png" },
+    neurodes: { title: "Neurôdes", sub: "Recurso raro · Terra / Lua / Éris", desc: "Componente neural essencial em capacetes e armas.", img: "../../../imagens-mapa-estelar/itens/recursos/neurodes.png" },
+    detonite: { title: "Ampola de Detonite", sub: "Pesquisa Grineer · Terra / Saturno / Sedna", desc: "Coletada em territórios Grineer para armas do Dojo.", img: "../../../imagens-mapa-estelar/itens/recursos/detonite-ampule.png" }
+  };
+  const hc = document.getElementById("hover-card");
+  document.addEventListener("pointerover", (e) => {
+    const el = e.target.closest("[data-hover]");
+    if (!el) return;
+    const item = hoverData[el.dataset.hover];
+    if (!item) return;
+    document.getElementById("hc-title").textContent = item.title;
+    document.getElementById("hc-sub").textContent = item.sub;
+    document.getElementById("hc-desc").textContent = item.desc;
+    document.getElementById("hc-img").src = item.img;
+    hc.hidden = false;
+  });
+  document.addEventListener("pointermove", (e) => {
+    if (hc.hidden) return;
+    hc.style.left = `${Math.min(window.innerWidth - 285, e.clientX + 14)}px`;
+    hc.style.top = `${Math.min(window.innerHeight - 160, e.clientY + 14)}px`;
+  });
+  document.addEventListener("pointerout", (e) => {
+    if (e.target.closest("[data-hover]")) hc.hidden = true;
+  });
+</script>
+</body>
+</html>
