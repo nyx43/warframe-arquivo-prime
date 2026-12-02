@@ -3,10 +3,13 @@
 /warframe-api/target/
 /warframe-api/dados/
 /warframe-api/scripts/cache-drops/
+/arquivo-prime-rs/target/
 
 # Bancos locais, logs e variáveis sensíveis
 *.mv.db
 *.trace.db
+*.db-wal
+*.db-shm
 *.log
 .env
 .env.*

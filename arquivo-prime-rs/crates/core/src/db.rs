@@ -1,0 +1,217 @@
+use std::sync::Mutex;
+
+use chrono::Utc;
+use rusqlite::{params, Connection};
+
+use crate::domain::ApiError;
+use crate::paths::AppPaths;
+
+struct Migration {
+    version: i64,
+    name: &'static str,
+    sql: &'static str,
+}
+
+const USUARIO_MIGRATIONS: &[Migration] = &[Migration {
+    version: 1,
+    name: "001_initial_usuario",
+    sql: r#"
+        CREATE TABLE IF NOT EXISTS warframes_prime (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nome TEXT NOT NULL UNIQUE
+        );
+
+        CREATE TABLE IF NOT EXISTS pecas_prime (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nome TEXT NOT NULL,
+            warframe_id INTEGER NOT NULL,
+            FOREIGN KEY (warframe_id) REFERENCES warframes_prime(id) ON DELETE RESTRICT,
+            UNIQUE (warframe_id, nome)
+        );
+        CREATE INDEX IF NOT EXISTS idx_pecas_prime_warframe_id ON pecas_prime(warframe_id);
+
+        CREATE TABLE IF NOT EXISTS reliquias (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            codigo TEXT NOT NULL UNIQUE
+        );
+
+        CREATE TABLE IF NOT EXISTS recompensas (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            peca_id INTEGER NOT NULL,
+            reliquia_id INTEGER NOT NULL,
+            raridade TEXT NOT NULL CHECK (raridade IN ('COMUM', 'INCOMUM', 'RARA')),
+            chance_percentual REAL NOT NULL,
+            FOREIGN KEY (peca_id) REFERENCES pecas_prime(id) ON DELETE RESTRICT,
+            FOREIGN KEY (reliquia_id) REFERENCES reliquias(id) ON DELETE RESTRICT,
+            UNIQUE (peca_id, reliquia_id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_recompensas_peca_id ON recompensas(peca_id);
+
+        CREATE TABLE IF NOT EXISTS user_inventory (
+            kind TEXT NOT NULL CHECK (kind IN ('peca', 'item_concluido', 'reliquia', 'unmapped')),
+            item_key TEXT NOT NULL,
+            intacta INTEGER NOT NULL DEFAULT 0,
+            excepcional INTEGER NOT NULL DEFAULT 0,
+            impecavel INTEGER NOT NULL DEFAULT 0,
+            radiante INTEGER NOT NULL DEFAULT 0,
+            quantidade INTEGER NOT NULL DEFAULT 0,
+            payload_json TEXT,
+            updated_at TEXT NOT NULL,
+            PRIMARY KEY (kind, item_key)
+        );
+
+        CREATE TABLE IF NOT EXISTS migration_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            fingerprint_sha256 TEXT NOT NULL UNIQUE,
+            source TEXT NOT NULL,
+            backup_path TEXT,
+            counts_json TEXT NOT NULL,
+            migrated_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS user_config (
+            config_key TEXT PRIMARY KEY,
+            value_json TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+    "#,
+}];
+
+const CATALOGO_MIGRATIONS: &[Migration] = &[Migration {
+    version: 1,
+    name: "001_initial_catalogo",
+    sql: r#"
+        CREATE TABLE IF NOT EXISTS catalog_meta (
+            meta_key TEXT PRIMARY KEY,
+            value_text TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+    "#,
+}];
+
+const CACHE_MIGRATIONS: &[Migration] = &[Migration {
+    version: 1,
+    name: "001_initial_cache",
+    sql: r#"
+        CREATE TABLE IF NOT EXISTS cache_entries (
+            namespace TEXT NOT NULL,
+            cache_key TEXT NOT NULL,
+            payload TEXT NOT NULL,
+            fetched_at TEXT NOT NULL,
+            ttl_seconds INTEGER NOT NULL,
+            PRIMARY KEY (namespace, cache_key)
+        );
+    "#,
+}];
+
+/// Gerenciador dos 3 bancos SQLite locais (`usuario.db`, `catalogo.db`, `cache.db`).
+pub struct DatabaseManager {
+    pub paths: AppPaths,
+    pub usuario: Mutex<Connection>,
+    pub catalogo: Mutex<Connection>,
+    pub cache: Mutex<Connection>,
+}
+
+impl DatabaseManager {
+    /// Abre os 3 bancos nos caminhos resolvidos, aplica PRAGMAs (WAL, foreign_keys, busy_timeout)
+    /// e executa as migrações versionadas pendentes.
+    pub fn open(paths: AppPaths) -> Result<Self, ApiError> {
+        paths.ensure_dirs()?;
+
+        let mut usuario = Connection::open(paths.usuario_db_path())?;
+        configure_sqlite(&usuario)?;
+        apply_migrations(&mut usuario, USUARIO_MIGRATIONS)?;
+
+        let mut catalogo = Connection::open(paths.catalogo_db_path())?;
+        configure_sqlite(&catalogo)?;
+        apply_migrations(&mut catalogo, CATALOGO_MIGRATIONS)?;
+
+        let mut cache = Connection::open(paths.cache_db_path())?;
+        configure_sqlite(&cache)?;
+        apply_migrations(&mut cache, CACHE_MIGRATIONS)?;
+
+        Ok(Self {
+            paths,
+            usuario: Mutex::new(usuario),
+            catalogo: Mutex::new(catalogo),
+            cache: Mutex::new(cache),
+        })
+    }
+
+    pub fn schema_version_usuario(&self) -> Result<i64, ApiError> {
+        let conn = self.lock_usuario()?;
+        current_schema_version(&conn)
+    }
+
+    pub fn schema_version_catalogo(&self) -> Result<i64, ApiError> {
+        let conn = self.lock_catalogo()?;
+        current_schema_version(&conn)
+    }
+
+    pub fn schema_version_cache(&self) -> Result<i64, ApiError> {
+        let conn = self.lock_cache()?;
+        current_schema_version(&conn)
+    }
+
+    pub fn lock_usuario(&self) -> Result<std::sync::MutexGuard<'_, Connection>, ApiError> {
+        self.usuario
+            .lock()
+            .map_err(|_| ApiError::interno("Falha ao adquirir lock de usuario.db"))
+    }
+
+    pub fn lock_catalogo(&self) -> Result<std::sync::MutexGuard<'_, Connection>, ApiError> {
+        self.catalogo
+            .lock()
+            .map_err(|_| ApiError::interno("Falha ao adquirir lock de catalogo.db"))
+    }
+
+    pub fn lock_cache(&self) -> Result<std::sync::MutexGuard<'_, Connection>, ApiError> {
+        self.cache
+            .lock()
+            .map_err(|_| ApiError::interno("Falha ao adquirir lock de cache.db"))
+    }
+}
+
+pub fn configure_sqlite(conn: &Connection) -> Result<(), ApiError> {
+    conn.execute_batch(
+        "PRAGMA journal_mode = WAL;
+         PRAGMA foreign_keys = ON;
+         PRAGMA busy_timeout = 5000;",
+    )?;
+    Ok(())
+}
+
+fn current_schema_version(conn: &Connection) -> Result<i64, ApiError> {
+    let version: Option<i64> = conn.query_row(
+        "SELECT MAX(version) FROM schema_migrations",
+        [],
+        |row| row.get(0),
+    )?;
+    Ok(version.unwrap_or(0))
+}
+
+fn apply_migrations(conn: &mut Connection, migrations: &[Migration]) -> Result<(), ApiError> {
+    conn.execute_batch(
+        "CREATE TABLE IF NOT EXISTS schema_migrations (
+            version INTEGER PRIMARY KEY,
+            name TEXT NOT NULL,
+            applied_at TEXT NOT NULL
+        );",
+    )?;
+
+    let current = current_schema_version(conn)?;
+    for migration in migrations {
+        if migration.version <= current {
+            continue;
+        }
+        let tx = conn.transaction()?;
+        tx.execute_batch(migration.sql)?;
+        tx.execute(
+            "INSERT INTO schema_migrations (version, name, applied_at) VALUES (?1, ?2, ?3)",
+            params![migration.version, migration.name, Utc::now().to_rfc3339()],
+        )?;
+        tx.commit()?;
+    }
+
+    Ok(())
+}

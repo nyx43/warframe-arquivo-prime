@@ -45,15 +45,15 @@ Nenhuma fase é considerada concluída apenas porque "compila". Cada fase possui
 
 ---
 
-### Fase 1 — Migração Isolada para Rust (`Axum` + 3 SQLite)
+### Fase 1 — Migração Isolada para Rust (`Axum` + 3 SQLite) *(Concluída — ver [FASE-1-MIGRACAO-RUST.md](file:///home/joaovt/%C3%81rea%20de%20trabalho/warframe/docs/planejamento/FASE-1-MIGRACAO-RUST.md))*
 - **Objetivo:** Substituir o backend Java pelo backend Rust **mantendo `warframe-api/` intacto até atingir 100% de paridade nos testes**, já estruturado para rodar local e depois hospedado na web.
-- **Entregas:**
-  - Instalação do toolchain Rust (`rustup`, `cargo`, `rustc`) e criação de `arquivo-prime-rs/` (`crates/core` + `crates/server`);
-  - Inicialização dos 3 bancos SQLite locais (`usuario.db`, `catalogo.db`, `cache.db`) com backups rotacionados;
-  - Paridade total de rotas HTTP (`/`, `/api/catalogo`, `/api/warframes`, `/api/pecas`, `/api/reliquias`, `/api/recompensas`, `/mapa-estelar-beta/*`);
-  - Endpoints `/api/inventario`, `/api/inventario/exportar`, `/api/inventario/importar`, `/api/config` e protocolo de migração segura do `localStorage`;
-  - Comparativo real de RAM, tamanho e startup entre Java vs. Rust.
-- **Gate Fase 1:** Suíte de paridade da Fase 0 passando 100% contra Rust; testes de integração SQLite, migração repetida, restauração de backup e persistência após reinício aprovados sem perda de dados.
+- **Entregas concluídas (`2026-12-02`):**
+  - Instalação do toolchain Rust (`rustc 1.100.1`, `cargo 1.100.1`) e criação de `arquivo-prime-rs/` (`crates/core` + `crates/server` + `iniciar-rust.sh`);
+  - Inicialização dos 3 bancos SQLite locais (`usuario.db`, `catalogo.db`, `cache.db`) com resolução nativa XDG/Windows, WAL e até 10 backups rotacionados + backup pré-migração;
+  - Paridade total de rotas HTTP (`/`, `/api/catalogo`, `/api/warframes`, `/api/pecas`, `/api/reliquias`, `/api/recompensas`, `/mapa-estelar-beta/*`) + `BIND_ADDR`/`PORT`/`CORS_ORIGIN`;
+  - Endpoints `/api/saude`, `/api/inventario`, `/api/inventario/exportar`, `/api/inventario/importar`, `/api/inventario/migrar-navegador` (idempotente) e `/api/config`;
+  - Comparativo real Java vs. Rust (`62,39 MB` → `7,36 MB`; cold-start `3.247–3.921 ms` → `17,31–40,43 ms`; `VmRSS` `313,69–377,68 MB` → `8,09–9,84 MB`).
+- **Gate Fase 1:** Aprovado (`cargo clippy -D warnings`, `14/14` testes Rust, `paridade.test.mjs` `3/3` em modos `415` e `503`, `fase1-migracao.test.mjs` `5/5`, reinício preservando dados em `usuario.db`, `inventario.test.mjs` `6/6` e Brave headless sem erros).
 
 ---
 
