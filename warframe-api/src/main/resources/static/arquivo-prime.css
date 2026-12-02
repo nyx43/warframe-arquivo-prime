@@ -198,7 +198,8 @@ h1, h2, h3, h4, p {
   text-transform: uppercase;
   color: #708196;
 }
-.sidebar-nav button {
+.sidebar-nav button,
+.sidebar-nav a.sidebar-nav-link {
   position: relative;
   display: flex;
   align-items: center;
@@ -213,9 +214,11 @@ h1, h2, h3, h4, p {
   font-size: .88rem;
   font-weight: 600;
   text-align: left;
+  text-decoration: none;
   transition: background .12s ease, color .12s ease, border-color .12s ease;
 }
-.sidebar-nav button:hover {
+.sidebar-nav button:hover,
+.sidebar-nav a.sidebar-nav-link:hover {
   background: #17202c;
   color: var(--off-white);
 }

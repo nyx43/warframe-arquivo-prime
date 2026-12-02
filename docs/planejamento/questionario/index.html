@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Questionário · Arquivo Prime</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-main">
+        <div class="brand-wrap">
+          <button
+            type="button"
+            class="btn btn-icon sidebar-toggle"
+            id="btn-toggle-sidebar"
+            aria-label="Abrir lista de seções"
+            aria-controls="sidebar-secoes"
+            aria-expanded="false"
+          >☰ Seções</button>
+          <div class="title-block">
+            <span class="eyebrow">PLANEJAMENTO INTERATIVO · ARQUIVO PRIME</span>
+            <h1>Questionário · Arquivo Prime</h1>
+          </div>
+        </div>
+
+        <div class="progress-block" aria-live="polite">
+          <div class="progress-labels">
+            <span>Progresso geral</span>
+            <strong id="progresso-texto">0 / 0 respondidas (0%)</strong>
+          </div>
+          <div class="progress-track" role="progressbar" id="progresso-barra-wrap" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill" id="progresso-barra"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-primary" id="btn-exportar-md">Exportar Markdown</button>
+        <button type="button" class="btn" id="btn-exportar-json">Exportar JSON</button>
+        <button type="button" class="btn" id="btn-copiar-md">Copiar respostas</button>
+        <button type="button" class="btn" id="btn-importar-json">Importar JSON</button>
+        <input type="file" id="input-importar-json" accept=".json,application/json" hidden>
+        <button type="button" class="btn btn-danger" id="btn-recomecar">Recomeçar</button>
+      </div>
+    </header>
+
+    <div class="status-banner" id="status-msg" role="status" aria-live="polite" hidden></div>
+
+    <div class="layout-body">
+      <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+      <aside class="sidebar" id="sidebar-secoes" aria-label="Seções do questionário">
+        <div class="sidebar-head">
+          <h2>Seções</h2>
+          <button type="button" class="btn btn-quiet sidebar-close" id="btn-fechar-sidebar" aria-label="Fechar lista de seções">×</button>
+        </div>
+        <nav class="secoes-nav" id="lista-secoes"></nav>
+      </aside>
+
+      <main class="main-content" id="main-content" tabindex="-1">
+        <div class="section-toolbar">
+          <div class="section-heading">
+            <span class="eyebrow" id="secao-kicker">SEÇÃO 1 DE 13</span>
+            <h2 id="secao-titulo">Carregando...</h2>
+            <p class="section-desc" id="secao-descricao"></p>
+          </div>
+
+          <label class="filter-toggle">
+            <input type="checkbox" id="filtro-nao-respondidas">
+            <span>Mostrar só não respondidas</span>
+          </label>
+        </div>
+
+        <div class="questions-list" id="lista-perguntas"></div>
+
+        <nav class="section-pager" aria-label="Navegação entre seções">
+          <button type="button" class="btn" id="btn-anterior">← Anterior</button>
+          <span class="pager-info" id="pager-info">Seção 1 de 13</span>
+          <button type="button" class="btn btn-primary" id="btn-proxima">Próxima seção →</button>
+        </nav>
+      </main>
+    </div>
+
+    <footer class="app-footer">
+      <p>As respostas ficam só neste navegador. Exporte e salve em <code>docs/planejamento/questionario/respostas/</code></p>
+    </footer>
+  </div>
+
+  <script src="perguntas.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

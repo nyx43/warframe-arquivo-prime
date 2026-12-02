@@ -1,8 +1,9 @@
-# PRD — Arquivo Prime (Plataforma Companion Multiplataforma para Warframe)
+# PRD — Arquivo Prime *(Nome Provisório)* · Plataforma Companion Web-first para Warframe
 
-> **Status do documento:** Planejamento Mestre (pré-Fase 0)  
-> **Público-alvo:** Jogadores de Warframe em **Windows** e **Linux**  
-> **Natureza:** Companion local-first (servidor Rust local + interface web unificada, preparada para futuro empacotamento desktop Tauri)
+> **Status do documento:** Planejamento Consolidado com Respostas do Questionário (`2026-12-02`)  
+> **Público-alvo:** Uso pessoal primeiro, seguido de grupo próximo de amigos / clã (com possibilidade de abrir à comunidade depois)  
+> **Estratégia de plataforma (Web-first):** **1.** Site rodando localmente no navegador → **2.** Hospedagem na web para acesso sem instalar ferramentas externas → **3.** App desktop opcional futuro para Windows e Linux (Tauri)  
+> **Nome do projeto:** **"Arquivo Prime"** é provisório (usuário deseja escolher outro nome definitivo)
 
 ---
 
@@ -46,26 +47,22 @@ Nenhuma tela funciona isolada. Toda alteração no inventário propaga imediatam
 
 Para evitar promessas irreais ou confusão entre protótipo e produto final, todo o escopo é classificado em seis estados explícitos:
 
-| Módulo / Capacidade | Status Atual | Alvo v1.0 vs. Pós-1.0 | Depende de Fonte Externa? | Viabilidade / Riscos a Comprovar |
+| Módulo / Capacidade | Status Atual | Alvo (Decisão do Questionário) | Depende de Fonte Externa? | Viabilidade / Riscos a Comprovar |
 | --- | --- | --- | --- | --- |
-| Catálogo Prime base (`warframe.json` + `/api/catalogo`) e CRUD JPA em Java + H2 | **Existente** | Substituído por Rust + SQLite na Fase 1 (`warframe-api/` mantido até paridade) | Sim (para atualizações via `atualizar_catalogo.py`) | Baixo risco; auditar contratos exatos na Fase 0 |
-| Coleção Prime (`inventario.js`: 162 Primes com receita, quantidades, JSON v1) | **Existente** | **Aprimorar → Essencial v1.0** (migrar `localStorage` → `usuario.db` e unificar) | Não (usa catálogo local) | Crítico: migração transacional sem perda de dados |
-| Estoque de Relíquias (4 refinamentos + vaultadas) | **Existente** | **Aprimorar → Essencial v1.0** | Não | Baixo risco |
-| Mapa Estelar Beta (Three.js, 19 planetas, 249 nós DE, 238 posicionados, 509 ícones WebP) | **Existente** | **Aprimorar → Essencial v1.0** (camadas, zoom, legenda, editor visual, tema claro) | Sim (atualizações DE ExportRegions / Drop Tables) | Testar renderização WebGL vs fallback 2D em GPUs Linux/Windows |
-| Migração para Rust (`Axum` + 3 SQLite: `usuario`, `catalogo`, `cache`) | **Planejado** | **Essencial v1.0** | Não | Comprovar paridade e medir RAM/CPU reais na Fase 0/1 |
-| Sistema de IDs Canônicos + i18n (`PT-BR`, `EN`, extensível) | **Planejado** | **Essencial v1.0** | Sim (`PublicExport` multi-idioma) | Principal risco técnico: conciliar chaves entre DE, Wiki e Market |
-| Dashboard + Busca Global + Catálogo Completo (Primes e Base) + Lista de Desejos | **Planejado** | **Essencial v1.0** | Parcial (`PublicExport` + Wiki cache) | Baixo/médio risco |
-| Cartas Completas de Mod (`ExportUpgrades`) + Arcanes + Fichas de Equipamentos | **Planejado** | **Essencial v1.0** | Sim (`ExportUpgrades`, artes locais + Wiki) | Validar completude das fórmulas/ranks de `ExportUpgrades` na Fase 0 |
-| Retratos e Fraquezas de Inimigos (Códice/Wiki cache) | **Planejado** | **Essencial v1.0** (com fallback para emblema) | Sim (`wiki.warframe.com/api.php`) | Validar licenças e taxa de acerto/parse das páginas da Wiki na Fase 0 |
-| Editor Visual do Mapa Estelar (drag, nós `a validar`, undo/redo, salvar, exportar/reset) | **Planejado** | **Essencial v1.0** | Não | Garantir separação total entre layout cosmético (`usuario.db`) e drops (`catalogo.db`) |
-| Planejador de Farm (eficiência/hora, AABC, multi-objetivos, mapa) + Simulador de Relíquias | **Planejado** | **Essencial v1.0** | Não (usa `catalogo.db` + `usuario.db`) | Tempo médio por missão exige base curada com opção de ajuste manual |
-| Forja (itens construíveis) e Rastreador de Maestria (MR) | **Planejado** | **Essencial v1.0** | Sim (`ExportRecipes`, custos reais) | Depende de registro manual ou importação pelo usuário (sem sync de conta) |
-| Economia (`warframe.market` API v2: mediana, venda rápida, sets, Plat/Ducat, coleção vs venda) | **Planejado** | **Essencial v1.0** (com cache offline) | Sim (`api.warframe.market/v2`) | **Alto risco de contrato:** API v2 pode evoluir; rate limit rígido (3 req/s) |
-| Mundo em Tempo Real (Fissuras compatíveis, Ciclos, Baro, Invasões) | **Planejado** | **Essencial v1.0** (camada no Mapa + página dedicada) | Sim (WorldState oficial / `api.warframe.com/cdn/worldState.php`) | Validar disponibilidade, campos e CORS/proxy no servidor Rust na Fase 0 |
-| Histórico de Preços, Calculadora de Void Traces, Notificações, Sindicatos | **Planejado** | **Opcional pós-1.0** | Parcial (`cache.db` / WorldState) | Escopo pós-1.0 |
-| App Desktop Multiplataforma (**Tauri**) para Windows e Linux + Tray | **Planejado** | **Opcional pós-1.0** (Fase 8; base `core` pronta desde Fase 1) | Não | Validar WebKitGTK (Linux Wayland/X11) e WebView2 (Windows) com Three.js |
-| Planejador de Builds (Modding Sandbox) | **Planejado** | **Opcional pós-1.0** | Sim (`ExportUpgrades`, `ExportWarframes`, `ExportWeapons`) | Complexidade matemática alta (arcanes, incarnon, archon shards) |
-| Auxiliar visual por Captura/OCR em Fissuras | **Planejado** | **Opcional pós-1.0** (viabilidade e regras a avaliar antes) | Não (OCR local) | **Não garantido:** requer estudo técnico (Wayland/X11/DX) e avaliação de ToS antes |
+| Catálogo Prime base (`warframe.json` + `/api/catalogo`) e CRUD JPA em Java + H2 | **Existente** | Substituído por Rust + Axum + SQLite na Fase 1 (`warframe-api/` mantido até 100% de paridade nos testes) | Sim (para atualizações) | Baixo risco; auditar contratos exatos na Fase 0 |
+| **Inventário completo** (peças/diagramas por quantidade exata, relíquias nos 4 refinamentos, mods por quantidade + rank, itens masterizados separados; cliques + JSON + colar texto) | **Existente (parcial)** | **Essencial (v1.0)** | Não | Crítico: migração transacional sem perda de dados (`usuario.db` local / portável para web) |
+| **Set Manager** (sets Prime completos vs. peças avulsas) | **Planejado** | **Essencial (v1.0)** | Não (cruza inventário + receitas) | Baixo risco |
+| **Relic Planner** (melhores missões/relíquias por eficiência/hora e AABC) + **Simulador de Relíquias** | **Planejado** | **Essencial (v1.0)** | Não (usa `catalogo.db` + `usuario.db`) | Tempo médio por missão exige base curada com opção de ajuste manual |
+| **Mapa Estelar 3D** (3D fiel ao jogo, 7 camadas, retratos de inimigos + drops, atalho em destaque no Dashboard) | **Existente (beta)** | **Essencial (v1.0)** | Sim (DE ExportRegions / Drop Tables / Wiki cache) | Corrigir hitboxes/voo no Bloco 0 e validar WebGL + retratos na Fase 3 |
+| **Enciclopédia / Wiki interna** (ficha técnica/farm local + hover cards completos + páginas internas + créditos/datas das fontes + i18n PT-BR/EN) | **Planejado** | **Essencial (v1.0)** | Sim (`PublicExport`, `warframe-items`, `warframestat`, Wiki) | Principal risco técnico: conciliar IDs canônicos entre DE, Wiki e Market |
+| **Coleção vs. Excedente para Venda** (reserva configurável com padrão automático) | **Planejado** | **Importante (v1.1)** | Não | Baixo risco |
+| **Economia (`warframe.market` v2 + fontes complementares, menor preço + mediana 48h, Ducanator, Baro Ki'Teer)** | **Planejado** | **Importante (v1.1)** | Sim (`api.warframe.market/v2` + WorldState) | **Alto risco de contrato:** API v2 pode evoluir; rate limit rígido (3 req/s) |
+| **Cartas Completas de Mod** (réplica visual do jogo + prefixo `Mod ·`) | **Planejado** | **Importante (v1.1)** | Sim (`ExportUpgrades`, artes locais) | Validar completude das fórmulas/ranks de `ExportUpgrades` na Fase 0 |
+| **Mastery Helper** (rastreador de XP de Maestria e itens acessíveis) | **Planejado** | **Importante (v1.1)** | Sim (`PublicExport` / `ExportRecipes`) | Depende de marcação manual/importada pelo jogador |
+| **Construtor & Recomendador de Builds pelo Inventário de Mods** (melhores builds c/ seus mods + sugestão de farm de mods fáceis de alto impacto) | **Planejado** | **Importante (v1.1)** | Sim (`ExportUpgrades`, armas/frames, drop tables) | Complexidade matemática média/alta; requer validação de atributos/capacidade |
+| **Mundo ao Vivo completo** (Fissuras ao vivo, Ciclos, Incursão, Arconte, Invasões), **Forja / Foundry Helper** e **Editor Visual do Mapa** | **Planejado** | **Mais tarde (pós-v1.1 / v2+)** | Parcial (WorldState / `ExportRecipes`) | Escopo adiado para manter a v1.0 e v1.1 enxutas e sólidas |
+| **Riven Grader**, **Trade Log / Estatísticas**, **Notificações** | **Planejado** | **Mais tarde (pós-v1.1 / v2+)** | Parcial (`cache.db` / `warframe.market`) | Escopo futuro após núcleo principal consolidado |
+| **Hospedagem Web (amigos/clã)** → **App Desktop Tauri (Windows/Linux)** + estudos opcionais (`EE.log`, OCR, ordens 1-clique no market) | **Planejado** | **Mais tarde (v2+)** | Parcial | Modo web exige isolamento entre catálogo servidor e estado pessoal do visitante |
 
 ---
 
@@ -99,11 +96,12 @@ O Arquivo Prime **NÃO**:
 
 ---
 
-## 7. Decisões Pendentes de Aprovação do Usuário
+## 7. Decisões Consolidadas pelo Questionário (`2026-12-02`)
 
-Antes de iniciar a Fase 0 de auditoria, confirme ou ajuste os pontos abaixo:
+As decisões abaixo já foram aprovadas em [respostas-questionario-arquivo-prime.md](file:///home/joaovt/%C3%81rea%20de%20trabalho/warframe/docs/planejamento/questionario/respostas/respostas-questionario-arquivo-prime.md):
 
-1. **Ordem do escopo v1.0:** Concorda em considerar como **v1.0** o conjunto completo da Fase 1 à Fase 7 (Rust + Motor Canônico + Mapa/Editor/Cartas + Planejador/Simulador + Economia + Mundo ao Vivo + Enciclopédia/Forja/Maestria), deixando **Tauri Desktop**, **Histórico de Preços**, **Build Planner** e **estudo de OCR** como Fase 8 / pós-1.0?
-2. **Origem padrão da migração (`localStorage`):** Confirmar se seu inventário de testes/produção atual está salvo em `http://localhost:8080` para garantirmos que o servidor Rust suba exatamente nessa origem padrão durante a janela de migração.
-3. **Idioma inicial nas Configurações:** Confirmar `PT-BR` na interface com seletor independente para **Idioma da Interface** (`PT-BR` / `EN`) e **Idioma dos Nomes do Jogo** (`EN` / `PT-BR` — útil para quem joga/negocia em inglês no `warframe.market` mantendo a UI em português).
-4. **Licença/Atribuição da Wiki:** Confirmar se podemos exibir atribuição clara **CC BY-SA** nas fichas que exibirem textos da `wiki.warframe.com`, cumprindo a licença oficial da Wiki.
+1. **Ordem de plataformas (Web-first):** site local no navegador primeiro → hospedagem web para uso próprio e amigos/clã → app desktop Tauri para Windows e Linux só depois.
+2. **Escopo enxuto por etapas:** **v1.0** focada nos 6 pilares essenciais (Inventário completo, Set Manager, Relic Planner, Simulador de Relíquias, Mapa Estelar 3D e Enciclopédia/Wiki); **v1.1** com Importantes (Economia/Ducanator/Baro/Coleção vs. Venda, Cartas de Mod, Mastery Helper e Construtor/Recomendador de Builds pelos Mods possuídos); e **v2+** para Mundo ao Vivo, Forja, Editor Visual do Mapa, Rivens, Trade Log, Tauri e estudos opcionais (`EE.log`/OCR).
+3. **Idioma e interface:** PT-BR e EN alternáveis com busca bilíngue, Tema Escuro e Tema Claro alternáveis, créditos e data das fontes sempre visíveis.
+4. **Migração e fluxo Git:** manter servidor Java funcionando intacto até Rust atingir 100% de paridade nos testes; entregas pequenas em PT-BR com **commit e push automáticos ao fechar cada entrega**.
+5. **Pendência aberta:** definir futuramente o nome definitivo do projeto em substituição a "Arquivo Prime".

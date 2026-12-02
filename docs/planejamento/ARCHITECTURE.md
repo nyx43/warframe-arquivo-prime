@@ -146,7 +146,21 @@ Para garantir **zero perda de dados** na transição da Etapa 1 atual para o ser
 
 ---
 
-## 7. Decisões Técnicas Abertas para Auditoria (Fase 0)
+## 7. Compatibilidade Local → Web Hospedada → Desktop (Tauri)
+
+Conforme definição **Web-first** do questionário (`2026-12-02`), a mesma base (`core` + `server` + frontend web) opera em três modos sem reescrever regras de domínio:
+
+| Modo de Execução | Onde roda o backend Rust | Onde ficam `catalogo.db` e `cache.db` | Onde fica o progresso/inventário pessoal |
+| --- | --- | --- | --- |
+| **1. Site Local (Atual / Fases 1–4)** | Servidor Rust em `127.0.0.1:8080` na máquina do jogador | Disco local (XDG no Linux / LocalAppData no Windows) | `usuario.db` local (com exportação/importação JSON portável) |
+| **2. Web Hospedado (Amigos / Clã)** | Servidor Rust em VPS/container servindo estáticos + API de catálogo/preços | No servidor hospedado (compartilhado em leitura para todos os visitantes) | **No navegador de cada jogador** (`localStorage` / `IndexedDB` + export/import JSON, ou contas leves opcionais depois), mantendo a experiência funcional sem exigir instalação externa |
+| **3. App Desktop Futuro (Tauri)** | Mesmo `core` Rust compilado no binário nativo (`AppImage` / `.msi`) | Diretório padrão do usuário | `usuario.db` local com backups automáticos + sync manual por arquivo JSON |
+
+> **Regra de ouro de implementação:** o frontend nunca pode assumir que o servidor tem um único usuário dono do inventário quando rodando no modo Web Hospedado; toda tela do jogador deve consumir uma interface de armazenamento abstrata (API local `usuario.db` no modo local/desktop ou armazenamento por sessão/navegador no modo público).
+
+---
+
+## 8. Decisões Técnicas Abertas para Auditoria (Fase 0)
 
 Não fixamos escolhas prematuras onde há trade-offs relevantes. Registraremos o critério e validaremos empiricamente na Fase 0:
 

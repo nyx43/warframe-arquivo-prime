@@ -1,0 +1,732 @@
+{
+  "versao": 1,
+  "atualizadoEm": "2026-12-02T18:26:18.788Z",
+  "respostas": {
+    "visao-objetivo": {
+      "escolhas": [
+        "Mistura: uso pessoal primeiro, podendo abrir para comunidade depois"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "visao-publico": {
+      "escolhas": [
+        "Eu e um grupo próximo de amigos / clã"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "visao-idioma": {
+      "escolhas": [
+        "PT-BR e EN alternáveis (com busca bilíngue)"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "visao-plataformas": {
+      "escolhas": [],
+      "opiniao": "web pronto primeiro depois eu posso fazer uma alternativa windows e linux\n",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "visao-formato": {
+      "escolhas": [
+        "Ambos: navegador agora durante o desenvolvimento e app Tauri na entrega final"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": "nao sei oque é tauri mas ok, mas primeiro vou fazer local para depois hospedar o site e depois fazer o app"
+    },
+    "visao-nome": {
+      "escolhas": [
+        "Quero pensar em outro nome"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "visao-repositorio": {
+      "escolhas": [
+        "Decidir só quando houver uma versão estável"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "visao-ritmo": {
+      "escolhas": [],
+      "opiniao": "nao tenho pressa",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "perfil-mr": {
+      "escolhas": [],
+      "opiniao": "14\n\neu paro e volto quando o assunto é warframe mas acho que faz uns 6 anos, e tenho quase 700hrs na steam",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "perfil-como-joga": {
+      "escolhas": [],
+      "opiniao": "linux e windows",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "perfil-atividades": {
+      "escolhas": [
+        "Farm de relíquias e partes Prime",
+        "Trade e compra/venda no mercado",
+        "Subir Maestria (craft e XP)",
+        "Montar e testar builds",
+        "Colecionar todos os Primes e equipamentos"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "perfil-ferramentas": {
+      "escolhas": [
+        "Warframe Wiki",
+        "warframe.market",
+        "Overframe"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "perfil-incomoda-aleca": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": "nunca usei  aleca frame mas queria que tivesse uma versao web pois nao quero ter que instalar uma ferramenta externa"
+    },
+    "perfil-incomoda-detalhe": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "perfil-gosta-aleca": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "prio-inventario": {
+      "escolhas": [
+        "Essencial (v1)"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "prio-colecao-venda": {
+      "escolhas": [
+        "Importante"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "prio-set-manager": {
+      "escolhas": [
+        "Essencial (v1)"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "prio-relic-planner": {
+      "escolhas": [
+        "Essencial (v1)"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "prio-relic-simulador": {
+      "escolhas": [
+        "Essencial (v1)"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "prio-market-precos": {
+      "escolhas": [
+        "Importante"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "prio-ducanator": {
+      "escolhas": [
+        "Importante"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "prio-fissuras": {
+      "escolhas": [
+        "Mais tarde"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "prio-baro": {
+      "escolhas": [
+        "Importante"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "prio-ciclos-mundo": {
+      "escolhas": [
+        "Mais tarde"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "prio-foundry": {
+      "escolhas": [
+        "Mais tarde"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "prio-mastery": {
+      "escolhas": [
+        "Importante"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "prio-riven": {
+      "escolhas": [
+        "Mais tarde"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "prio-trade-log": {
+      "escolhas": [
+        "Mais tarde"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "prio-builds": {
+      "escolhas": [
+        "Importante"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "prio-mapa-3d": {
+      "escolhas": [
+        "Essencial (v1)"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "prio-editor-mapa": {
+      "escolhas": [
+        "Mais tarde"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "prio-notificacoes": {
+      "escolhas": [
+        "Mais tarde"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "prio-overlay-ocr": {
+      "escolhas": [
+        "Mais tarde"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "prio-ee-log": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "prio-ordens-market": {
+      "escolhas": [
+        "Mais tarde"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "prio-wiki": {
+      "escolhas": [
+        "Essencial (v1)"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "prio-cartas-mod": {
+      "escolhas": [
+        "Importante"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "inv-preencher": {
+      "escolhas": [
+        "Importar / exportar arquivo JSON",
+        "OCR opcional de capturas de tela no futuro",
+        "Colar uma lista em texto livre para reconhecimento em lote",
+        "Cliques rápidos manuais (+1 / -1 e filtros ágeis)"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "inv-granularidade": {
+      "escolhas": [
+        "Quantidade exata de cada peça/diagrama"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "inv-reliquias-refinamento": {
+      "escolhas": [
+        "Sim, separar por cada nível de refinamento"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "inv-reserva-colecao": {
+      "escolhas": [
+        "Configurável por item/set (com padrão automático)"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "inv-rastrear-mods": {
+      "escolhas": [
+        "Quantidade + rank (ex.: 1 no rank máximo e 2 no rank 0 para vender)"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "inv-rastrear-recursos": {
+      "escolhas": [
+        "Mais tarde, depois que Primes e Relíquias estiverem completos"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "inv-rastrear-masterizados": {
+      "escolhas": [
+        "Sim, separar \"já masterizei\" de \"tenho no inventário\""
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "mapa-estilo": {
+      "escolhas": [
+        "3D interativo fiel ao jogo (evolução do mapa beta atual)"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "mapa-pagina-inicial": {
+      "escolhas": [
+        "Dashboard como início com um atalho grande em destaque para o Mapa"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "mapa-editor-modo": {
+      "escolhas": [
+        "Combinação: arrastar visualmente no mapa com ajuste fino numérico"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "mapa-editor-salvamento": {
+      "escolhas": [
+        "Ambos: aplica na hora localmente e permite exportar patch/JSON para o repo"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "mapa-camadas": {
+      "escolhas": [
+        "Rotas mais rápidas para farm de relíquias",
+        "Fissuras do Void ativas",
+        "Relíquias específicas dropadas em cada nó",
+        "Recursos raros por planeta/nó",
+        "Metas pessoais / Wishlist destacada",
+        "Percurso de Aço (Steel Path)",
+        "Conclusão de nós / progresso pessoal"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "mapa-animacoes": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "mapa-inimigos-exibicao": {
+      "escolhas": [
+        "Imagem real / retrato do inimigo + drops"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "mapa-inimigos-precisao": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "mapa-areas-extras": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "mapa-clique-recompensa": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "fichas-profundidade": {
+      "escolhas": [
+        "Intermediário: ficha técnica e de farm completas locais + link externo para detalhes extensos"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "fichas-hover-card": {
+      "escolhas": [
+        "Imagem grande do item ou carta do mod",
+        "Quantidade que você já tem no inventário",
+        "Preço médio no warframe.market",
+        "Descrição curta / efeito",
+        "Raridade / categoria",
+        "Principais locais onde dropa"
+      ],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "fichas-clique-item": {
+      "escolhas": [
+        "Página interna dedicada no Arquivo Prime"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "fichas-cartas-mod": {
+      "escolhas": [
+        "Réplica visual de carta do jogo (moldura por raridade, arte, polaridade, dreno e slider de rank)"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "fichas-mod-prefixo": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "fichas-fontes": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "fichas-creditos": {
+      "escolhas": [
+        "Sim, sempre mostrar de onde veio o dado e a data de atualização"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "visual-tema": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "visual-destaque": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "visual-densidade": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "visual-navegacao": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "visual-imagens-jogo": {
+      "escolhas": [
+        "O máximo possível (planetas, itens, mods, inimigos, recursos e relíquias reais)"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "visual-sons": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "visual-referencia": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "eco-fonte-precos": {
+      "escolhas": [
+        "warframe.market + outras referências complementares se disponíveis"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "eco-metrica": {
+      "escolhas": [
+        "Ambas lado a lado (preço imediato + mediana para não cair em manipulação)"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "eco-frequencia": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "eco-plataforma": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "eco-historico": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "eco-conectar-market": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "mundo-eventos": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "mundo-notificacoes": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "mundo-filtrar-fissuras": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "mundo-fuso": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "tec-quando-rust": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "tec-paridade-java": {
+      "escolhas": [
+        "Sim, só aposentar o Java quando tudo atual passar nos testes no Rust"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "tec-offline-first": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "tec-atualizacao-dados": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "tec-distribuicao": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "tec-auto-update": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "tec-sync-dispositivos": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "tec-telemetria": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "seg-ee-log": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "seg-overlay-ocr": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "seg-backups": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "seg-credenciais-market": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "proc-tamanho-entregas": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "proc-revisao": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "proc-git": {
+      "escolhas": [
+        "Fazer commit e push automaticamente ao fechar cada entrega"
+      ],
+      "opiniao": "",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "proc-rigor-testes": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "proc-idioma-docs": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "proc-proxima-prioridade": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "proc-proxima-detalhe": {
+      "escolhas": [],
+      "opiniao": "",
+      "deixarIA": true,
+      "comentario": ""
+    },
+    "final-faltou-algo": {
+      "escolhas": [],
+      "opiniao": "no futuro eu queria fazer um sistema de tipo, melhores builds para essa armas ou frames com os mods que voce tem, se se tiver mods faceis de pegar ao alcance que fazem muita diferença na build o jogo pode sugerir um farm,",
+      "deixarIA": false,
+      "comentario": ""
+    },
+    "final-comentario-geral": {
+      "escolhas": [],
+      "opiniao": "nada por enquanto",
+      "deixarIA": false,
+      "comentario": ""
+    }
+  }
+}

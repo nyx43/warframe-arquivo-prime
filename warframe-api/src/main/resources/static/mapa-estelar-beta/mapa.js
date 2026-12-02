@@ -238,7 +238,7 @@ async function boot() {
       if (!mission.enemies?.length) {
         return `<h3>Inimigos e drops</h3><p class="muted">Sem tabela de inimigos mapeada especificamente para este nó.</p>`;
       }
-      return `<h3>Inimigos e drops</h3><p class="muted">Inimigos da facção e tabelas oficiais de drop (${mission.faction}).</p>
+      return `<h3>Inimigos e drops</h3><p class="muted">Unidades típicas da facção (${mission.faction}) com tabelas oficiais de drop da Digital Extremes. A presença exata de cada unidade neste nó específico ainda está em validação.</p>
         ${mission.enemies.map((enemy, index) => `<details class="enemy-row"${index === 0 ? " open" : ""}>
           <summary><span class="enemy-head"><img class="enemy-emblem-img" src="${enemy.emblem}" alt="" loading="eager">
           <span><strong class="enemy-name">${enemy.name}</strong><span class="muted">${enemy.faction} · Nível ${mission.level}</span></span></span></summary>
@@ -340,7 +340,7 @@ async function boot() {
 
     chartRoot.dataset.view = view;
     chartRoot.dataset.flight = "true";
-    planetNodes.hidden = view !== "system";
+    planetNodes.hidden = true;
     missionNodes.hidden = true;
     resources.hidden = view !== "planet";
     preview.hidden = true;
@@ -394,6 +394,7 @@ async function boot() {
       animate,
       onArrive() {
         chartRoot.dataset.flight = "false";
+        planetNodes.hidden = view !== "system";
         missionNodes.hidden = !planet || !missionLinks.size;
         preview.hidden = view !== "planet" || !list.length;
         chart.redraw();
@@ -414,6 +415,10 @@ async function boot() {
   document.addEventListener("click", (event) => {
     const link = event.target.closest('a[href^="#"]');
     if (!link) return;
+    if (chartRoot.dataset.flight === "true" && link.closest("#planet-nodes, #mission-nodes")) {
+      event.preventDefault();
+      return;
+    }
     if (link.closest("#mission-nodes") && isTouchActivation() && selectedNode !== link.dataset.mission) {
       return;
     }

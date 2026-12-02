@@ -40,7 +40,10 @@ code{font:500 11px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--c
 .masthead{min-height:67px;border-bottom:1px solid var(--line)}
 .brand,.breadcrumbs,.test-status,.statusbar>span{display:flex;align-items:center;gap:12px}
 .brand{font:600 22px/1 var(--display);letter-spacing:.11em;white-space:nowrap}
+.brand:hover{color:var(--gold)}
 .brand strong{color:var(--gold);font-weight:600}
+.back-catalog{color:var(--gold);font-weight:600}
+.back-catalog:hover{color:#fff0cb}
 .brand-icon,.key-mark{width:17px;height:17px;display:inline-grid;place-items:center;transform:rotate(45deg);border:1px solid #cfb17b;flex:none}
 .brand-icon::after{content:"";width:9px;height:9px;border:1px solid #cfb17b}
 .key-mark{width:8px;height:8px;background:var(--gold);box-shadow:0 0 12px #e7bc7959}
@@ -62,6 +65,8 @@ kbd{padding:1px 5px;font:inherit;border:1px solid var(--line);border-radius:3px;
 #routes{z-index:1}
 .vignette{z-index:1;background:linear-gradient(90deg,#070e189c,transparent 26% 74%,#070e189e),linear-gradient(0deg,#070d17cc,transparent 21% 78%,#070d1752)}
 .planet-nodes,.mission-nodes{z-index:2;pointer-events:none}
+.map[data-flight="true"] .planet-link,
+.map[data-flight="true"] .mission-link{pointer-events:none}
 .scene-heading,.scene-controls,.destination,.node-preview{position:absolute;z-index:3}
 .scene-heading{top:clamp(20px,3.6vh,42px);left:clamp(20px,3.6vw,56px);pointer-events:none;max-width:min(440px,38vw)}
 .eyebrow{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:720;letter-spacing:.18em;color:var(--gold)}

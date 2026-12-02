@@ -1,10 +1,10 @@
 # FEATURES — Catálogo Completo de Funcionalidades
 
-> **Convenção de Status:**
+> **Convenção de Status (atualizada após Questionário `2026-12-02`):**
 > - `Existente`: já funciona hoje no repositório atual (`warframe-api/`)
-> - `Aprimorar`: existe parcialmente e precisa evoluir em UX, robustez ou dados
-> - `Novo (v1.0)`: planejado para integrar a versão 1.0 completa
-> - `Pós-1.0`: planejado para fases futuras após estabilização da v1.0
+> - `Essencial (v1.0)`: os **6 pilares obrigatórios** da primeira versão completa (Inventário completo, Set Manager, Relic Planner, Simulador de Relíquias, Mapa Estelar 3D e Enciclopédia/Wiki)
+> - `Importante (v1.1)`: recursos prioritários logo após a v1.0 (Coleção vs. Venda, Preços `warframe.market`, Ducanator, Baro Ki'Teer, Mastery Helper, Cartas de Mod e Construtor/Recomendador de Builds)
+> - `Mais tarde (pós-v1.1 / v2+)`: Mundo ao Vivo (Fissuras/Ciclos/Incursão/Arconte), Forja, Editor Visual do Mapa, Rivens, Trade Log, Hospedagem Web/Tauri e estudos opcionais (`EE.log`, OCR, ordens 1-clique)
 
 ---
 
@@ -34,23 +34,24 @@ Nenhuma ferramenta atual responde visualmente no **Mapa Estelar**: *"Quero const
 - **Dependência externa:** Ciclos/Fissuras (WorldState) e cotações (Market v2) operam via cache com indicador de atualização; restante funciona 100% offline.
 
 ### 2.2 Mapa Estelar do Sistema de Origem (Estrela Principal)
-- **Status:** `Existente` (`/mapa-estelar-beta/`, Three.js, 19 planetas, 249 nós) → `Aprimorar`
-- **Prioridade:** Crítica
-- **Dependências:** `catalogo.db` (nós e drop tables reais), `usuario.db` (layout cosmético, progresso do usuário), Planejador, WorldState
+- **Status:** `Existente` (`/mapa-estelar-beta/`, Three.js, 19 planetas, 249 nós) → `Essencial (v1.0)`
+- **Prioridade:** Essencial (v1)
+- **Dependências:** `catalogo.db` (nós e drop tables reais), `usuario.db` (layout cosmético, progresso do usuário), Planejador, WorldState *(quando ativo em v2)*
 - **Sub-funcionalidades:**
-  1. **Modo Imersivo (tela inteira)** e **Modo Integrado (dentro do App Shell)** com transição sem recarregar estado;
-  2. **Sistema Solar fiel** preservando fundo estrelado/nebulosa, texturas `.webp` atuais e anéis/silhuetas não circulares;
-  3. **Correção de sobreposições, zoom, enquadramento, hitboxes e contrastes** (especialmente em planetas densos como Saturno, Júpiter, Urano e Terra, e em mobile/toque);
+  1. **Modo Imersivo (tela inteira)** e **Modo Integrado (dentro do App Shell)** com transição sem recarregar estado e atalho em destaque no Dashboard;
+  2. **Sistema Solar 3D fiel ao jogo** preservando fundo estrelado/nebulosa, texturas `.webp` atuais e anéis/silhuetas não circulares;
+  3. **Correção de sobreposições, zoom, enquadramento, hitboxes e contrastes** (incluindo Bloco 0 travando cliques durante voo de retorno);
   4. **Painéis recolhíveis e adaptáveis** (prévia lateral esquerda, recursos/missões direita, ficha detalhada);
   5. **Legenda explícita** de tipos de nó (Padrão, Defesa, Chefe/Assassinato, Setor Negro, Archwing, Paisagem Livre, Interferência, Fissura, Nó meta da comunidade);
-  6. **6 Camadas independentes ligáveis:**
-     - `Recursos` (ícones dos 4 materiais do planeta);
-     - `Drops & Relíquias` (destaque de nós que dropam o item/era selecionado);
-     - `Fissuras Ativas` *(dep. externa)*;
-     - `Objetivos de Farm` (cruzado com Lista de Desejos);
-     - `Progresso no Mapa` (nós concluídos/dominados no Normal e Percurso de Aço marcados manualmente pelo jogador);
-     - `Eventos / Invasões / Baro` *(dep. externa)*;
-  7. **Editor Visual do Mapa:** modo dedicado para arrastar planetas (visão geral), arrastar nós e posicionar os 11 nós `a validar`, editar lado do rótulo (`esquerda`/`direita`), criar/remover arestas entre nós, com **Desfazer / Refazer**, **Prévia**, **Salvar em `usuario.db`**, **Exportar JSON** e **Restaurar padrão oficial**. Alterações do editor ficam isoladas em `usuario.db` e **nunca** alteram os IDs ou drop tables reais usadas pelo Planejador.
+  6. **7 Camadas independentes ligáveis:**
+     - `Rotas rápidas de farm`;
+     - `Relíquias dropadas`;
+     - `Recursos raros`;
+     - `Progresso / Conclusão de nós`;
+     - `Percurso de Aço (Steel Path)`;
+     - `Metas pessoais / Wishlist`;
+     - `Fissuras Ativas` *(conectada quando Mundo ao Vivo entrar na etapa Mais tarde)*;
+  7. **Editor Visual do Mapa *(Mais tarde — pós-v1.1)*:** modo dedicado para arrastar planetas e nós, posicionar os 11 nós `a validar` e exportar patch/JSON para o repositório. Alterações do editor ficam isoladas e **nunca** alteram os IDs ou drop tables reais usadas pelo Planejador.
 
 ### 2.3 Enciclopédia Global & Busca Universal
 - **Status:** `Novo (v1.0)` (evoluindo a busca atual) · **Prioridade:** Alta
@@ -64,11 +65,11 @@ Nenhuma ferramenta atual responde visualmente no **Mapa Estelar**: *"Quero const
 - **Descrição:** Ficha unificada de equipamento com atributos base, polaridades nativas, Maestria exigida, status Prime/Vaulted/Baro/Sindicato/Clã/Quest, árvore completa de receita (peças + recursos necessários + estoque atual de cada peça), botão "Adicionar à Lista de Desejos", marcação de Masterizado e links diretos para relíquias/nós onde cada peça dropa.
 
 ### 2.5 Mods e Arcanes (Cartas Completas Estilo In-Game)
-- **Status:** `Novo (v1.0)` · **Prioridade:** Alta
-- **Dependências:** `ExportUpgrades` *(viabilidade do parser completo a confirmar na Fase 0)*, 1.280 artes locais de Mods + arcanes, Wiki cache
+- **Status:** `Importante (v1.1)` · **Prioridade:** Importante
+- **Dependências:** `ExportUpgrades` *(viabilidade do parser completo a confirmar na Fase 0)*, artes locais de Mods + arcanes, Wiki cache
 - **Descrição:**
-  - Nas tabelas de drop e prévias: etiqueta explícita `Mod` / `Arcano`, hover ampliado e clique abrindo ficha completa;
-  - **Carta de Mod fiel ao jogo** (inspirada na referência enviada de `Parry`): moldura diferenciada por raridade (**Comum/Bronze, Incomum/Prata, Raro/Ouro, Primed/Platina, Riven/Roxo**), dreno dinâmico + ícone oficial de polaridade, arte oficial em destaque, nome, descrição calculada dinamicamente via slider de Rank (`0` até máximo), etiqueta de compatibilidade (`MELEE`, `WARFRAME`, `RIFLE`, etc.) e bolinhas de rank luminosas na base;
+  - Nas tabelas de drop e prévias (desde v1.0): etiqueta explícita `Mod · Nome` / `Arcano`, hover ampliado e clique abrindo ficha completa;
+  - **Carta de Mod fiel ao jogo (v1.1):** moldura diferenciada por raridade (**Comum/Bronze, Incomum/Prata, Raro/Ouro, Primed/Platina, Riven/Roxo**), dreno dinâmico + ícone oficial de polaridade, arte oficial em destaque, nome, descrição calculada dinamicamente via slider de Rank (`0` até máximo), etiqueta de compatibilidade (`MELEE`, `WARFRAME`, `RIFLE`, etc.) e bolinhas de rank luminosas na base;
   - Seção inferior da ficha mostrando todas as missões (com link no Mapa Estelar) e inimigos que dropam o Mod/Arcano, além do preço de mercado.
 
 ### 2.6 Relíquias (Catálogo Completo & Rotações)
@@ -85,29 +86,30 @@ Nenhuma ferramenta atual responde visualmente no **Mapa Estelar**: *"Quero const
   - **Inimigos:** substituição do emblema genérico por retrato real do Códice/Wiki (fallback para emblema da facção se indisponível), facção, saúde/escudo/armadura, fraquezas/resistências elementais, planetas onde aparece e tabela completa de drops.
   - **Recursos:** descrição, quantidade em estoque manual, planetas onde dropa com link direto ao Mapa Estelar e lista de todas as receitas que usam aquele material.
 
-### 2.8 Inventário e Coleção (Separação Coleção vs. Venda)
-- **Status:** `Existente` (`inventario.js`: 162 Primes + relíquias) → `Aprimorar (v1.0)`
-- **Prioridade:** Crítica
-- **Dependências:** `usuario.db`, Sistema de IDs Canônicos
-- **Descrição:** Estoque unificado de peças Prime, conjuntos prontos, relíquias por refinamento e itens selecionados pelo jogador. Introduz distinção explícita entre:
-  - **Reserva de Coleção / Forja:** unidades necessárias para completar itens ainda não construídos/desejados (protegidas contra venda acidental);
-  - **Excedente para Venda / Ducat:** unidades além da meta, calculadas automaticamente e espelhadas no módulo de Economia.
+### 2.8 Inventário, Set Manager e Coleção vs. Venda
+- **Status:** `Existente` (`inventario.js`: 162 Primes + relíquias) → `Essencial (v1.0)` + `Importante (v1.1)`
+- **Prioridade:** Essencial (v1) para Inventário completo e Set Manager · Importante (v1.1) para Coleção vs. Venda
+- **Dependências:** `usuario.db` (ou storage web), Sistema de IDs Canônicos
+- **Descrição:**
+  - **Inventário completo (v1.0):** quantidade exata de cada peça/diagrama Prime, relíquias nos 4 refinamentos, Mods com **quantidade + rank**, separação explícita de **itens já masterizados**, e entrada ágil via cliques `+1/-1`, **importar/exportar JSON** e **colar lista em texto para reconhecimento em lote** *(recursos básicos como Plastids entram mais tarde)*;
+  - **Set Manager (v1.0):** identifica automaticamente conjuntos Prime completos prontos para uso/trade vs. peças avulsas faltantes;
+  - **Reserva de Coleção vs. Excedente para Venda (v1.1 — Importante):** regra configurável por item/set (com padrão automático protegendo itens não construídos/não masterizados) espelhada no módulo de Economia.
 
 ### 2.9 Lista de Desejos e Objetivos de Farm
 - **Status:** `Novo (v1.0)` · **Prioridade:** Alta
 - **Dependências:** Catálogo, Inventário, Planejador
 - **Descrição:** O jogador marca múltiplos Warframes, Armas, Mods ou Recursos como metas ativas (com prioridade Alta/Normal/Baixa). A lista deduz o que já existe no inventário e alimenta automaticamente o Dashboard, a camada `Objetivos de Farm` do Mapa Estelar e o Planejador multi-objetivo.
 
-### 2.10 Forja e Rastreador de Maestria (MR)
-- **Status:** `Novo (v1.0)` · **Prioridade:** Alta
+### 2.10 Forja (Mais tarde) e Rastreador de Maestria (Importante v1.1)
+- **Status:** **Mastery Helper:** `Importante (v1.1)` · **Foundry Helper / Forja:** `Mais tarde (pós-v1.1)`
 - **Dependências:** `ExportRecipes`, inventário de peças, registro manual de itens já masterizados (sem sync automático com a conta do jogo)
 - **Descrição:**
-  - **Forja:** calcula com base nas peças registradas o que já está **"Pronto para construir"**, o que está **"Quase completo (falta 1 peça)"** e a árvore de sub-componentes;
-  - **Maestria:** calcula MR atual estimada com base nos equipamentos marcados como masterizados pelo jogador, exibe progresso por categoria (`Warframes`, `Primárias`, `Secundárias`, `Corpo a corpo`, `Companheiros`, `Archwing/Necramech`), e sugere os próximos itens mais fáceis de obter para subir de rank.
+  - **Maestria (`v1.1`):** calcula MR atual estimada com base nos equipamentos marcados como masterizados pelo jogador, exibe progresso por categoria (`Warframes`, `Primárias`, `Secundárias`, `Corpo a corpo`, `Companheiros`, `Archwing/Necramech`), e sugere os próximos itens mais fáceis de obter para subir de rank;
+  - **Forja (`Mais tarde`):** calcula com base nas peças registradas o que está `"Pronto para construir"`, o que está `"Quase completo (falta 1 peça)"`, árvore de sub-componentes e timers opcionais manuais.
 
 ### 2.11 Planejador de Farm Integrado ao Mapa Estelar
-- **Status:** `Novo (v1.0)` · **Prioridade:** Crítica (Prioridade #1 estilo AlecaFrame)
-- **Dependências:** `catalogo.db`, `usuario.db`, Mapa Estelar, Economia (opcional para ordenação por Platina)
+- **Status:** `Essencial (v1.0)` · **Prioridade:** Essencial (v1)
+- **Dependências:** `catalogo.db`, `usuario.db`, Mapa Estelar, Economia *(opcional na v1.1 para ordenação por Platina)*
 - **Descrição:** Motor de decisão que cruza vários objetivos simultaneamente e pontua cada relíquia e missão considerando:
   - Chance oficial por rotação (`A/A/B/C`, caches, caçadas);
   - **Duração média estimada da missão** (ex.: Captura Void ~1,5–2 min vs. Defesa 20 ondas ~18–20 min) para calcular **itens/relíquias esperados por hora**, com opção do usuário personalizar tempos;
@@ -116,7 +118,7 @@ Nenhuma ferramenta atual responde visualmente no **Mapa Estelar**: *"Quero const
   - Integração visual acendendo os nós recomendados diretamente no Mapa Estelar.
 
 ### 2.12 Simulador de Relíquias (Esquadrão, Missões e Meta de 95%)
-- **Status:** `Novo (v1.0)` · **Prioridade:** Alta
+- **Status:** `Essencial (v1.0)` · **Prioridade:** Essencial (v1)
 - **Dependências:** Módulo matemático puro em `core`
 - **Descrição:** Ferramenta interativa vinculada a cada relíquia e ao Planejador:
   - Separa explicitamente **chance individual do drop** (2% / 4% / 6% / 10% / 16,67% / 25,33% — ou por refinamento real), **tamanho do esquadrão** ($1$ a $4$ jogadores com a mesma relíquia/refinamento) e **número de missões realizadas** ($m$);
@@ -126,38 +128,37 @@ Nenhuma ferramenta atual responde visualmente no **Mapa Estelar**: *"Quero const
     - **Total de relíquias gastas pelo grupo** ($k \cdot m$);
     - **Missões necessárias para alcançar 95%** (e 99%): $\lceil \frac{\ln(0,05)}{k \cdot \ln(1 - p)} \rceil$.
 
-### 2.13 Mercado & Economia (`warframe.market` API v2)
-- **Status:** `Novo (v1.0)` · **Prioridade:** Alta (Prioridade #2 estilo AlecaFrame)
-- **Dependências:** `api.warframe.market/v2` *(contrato e disponibilidade a monitorar; cache obrigatório em `cache.db`)*, IDs canônicos
+### 2.13 Mercado & Economia (`warframe.market` API v2 + Ducanator)
+- **Status:** `Importante (v1.1)` · **Prioridade:** Importante (v1.1)
+- **Dependências:** `api.warframe.market/v2` (+ fontes complementares se disponíveis; cache obrigatório em `cache.db`), IDs canônicos
 - **Descrição:**
   - Consulta controlada com rate limiter ($\le 3$ req/s) e exibição transparente do horário da última atualização;
-  - Distingue **menor preço anunciado**, **mediana dos anúncios online in-game selecionados**, **preço estimado para venda rápida**, **set completo vs. soma das peças avulsas**, **quantidade de vendedores** e **Platina por Ducat**;
+  - Exibe **menor preço anunciado e mediana 48h lado a lado** (além de venda rápida, set completo vs. soma das peças avulsas, quantidade de vendedores e **Ducanator — Platina por Ducat**);
   - Destaca oportunidades no próprio inventário (apenas no **Excedente para venda**) sem nunca impedir a abertura do app se o Market estiver fora do ar.
 
 ### 2.14 Mundo em Tempo Real (WorldState)
-- **Status:** `Novo (v1.0)` · **Prioridade:** Média/Alta
+- **Status:** **Baro Ki'Teer:** `Importante (v1.1)` · **Fissuras, Ciclos, Incursão e Arconte:** `Mais tarde (pós-v1.1)`
 - **Dependências:** Endpoint WorldState *(formato e estabilidade a validar na Fase 0)*, `cache.db`
 - **Descrição:**
-  - **Fissuras do Void ao vivo** (Normal e Steel Path), com destaque automático para **"Fissuras compatíveis com as relíquias que você quer abrir agora"** e projeção opcional sobre o Mapa Estelar;
-  - **Ciclos de Mundo Aberto** (`Terra/Cetus`, `Vênus/Orb Vallis`, `Deimos/Cambion`, `Duviri`, `Zariman`), **Baro Ki'Teer**, **Sortie**, **Archon Hunt** e **Invasões**.
+  - **Baro Ki'Teer (`v1.1`):** contador de chegada e lista de itens comparada ao Ducanator;
+  - **Fissuras, Ciclos, Sortie, Archon Hunt e Invasões (`Mais tarde`):** Fissuras do Void (Normal e Steel Path) com filtro pelo estoque/wishlist e projeção na camada de Fissuras do Mapa Estelar + ciclos de mundo aberto.
 
-### 2.15 Configurações & Internacionalização (i18n)
-- **Status:** `Novo (v1.0)` · **Prioridade:** Alta
-- **Dependências:** Dicionários da UI + traduções em `catalogo.db`
-- **Descrição:** Painel para escolher **Idioma da Interface** (`PT-BR`, `EN`, extensível), **Idioma dos Itens/Missões** (`PT-BR` ↔ `EN` independente, para facilitar trades), **Tema Visual** (`Escuro Orokin` ↔ `Claro Orokin Ivory`), preferência de movimento reduzido, diretório de dados/cache, confirmação opcional de limpeza do `localStorage` legado e gerenciamento de alertas visuais.
+### 2.15 Construtor e Recomendador de Builds pelo Inventário de Mods *(Novo — Pedido do Usuário)*
+- **Status:** `Importante (v1.1)` · **Prioridade:** Importante (v1.1)
+- **Dependências:** Catálogo de Warframes/Armas/Mods (`ExportUpgrades`), Inventário de Mods (quantidade + rank), Drop Tables / Mapa Estelar
+- **Descrição:**
+  - Construtor de builds para Warframes e armas integrando capacidade/polaridades;
+  - **Recomendação inteligente pelo seu inventário:** sugere as melhores builds possíveis usando **apenas os Mods que você já possui** (respeitando o rank atual no seu inventário);
+  - **Sugestão de farm de upgrade:** quando existir um Mod de grande impacto na build que ainda falta, mas é **fácil/rápido de conseguir** (alta chance de drop / missão acessível no Mapa Estelar / custo baixo), o sistema aponta o impacto esperado e indica onde farmá-lo no Mapa Estelar.
 
-### 2.16 Importação, Exportação e Backups
-- **Status:** `Existente` (JSON v1 em `inventario.js`) → `Aprimorar (v1.0)`
-- **Prioridade:** Crítica
-- **Descrição:** Backups automáticos e rotacionados de `usuario.db` no servidor Rust (antes de migrações, antes de importações grandes e em alterações de esquema), exportação JSON portável versionada contendo inventário + coleção + maestria + wishlist + layout do mapa, prévia detalhada de conflitos/itens desconhecidos antes de confirmar, e botão de restauração em 1 clique.
+### 2.16 Configurações, Internacionalização (i18n) & Backups
+- **Status:** `Existente` (JSON v1 em `inventario.js`) → `Essencial (v1.0)`
+- **Prioridade:** Essencial (v1)
+- **Descrição:** Painel para escolher **Idioma da Interface** (`PT-BR`, `EN`), **Idioma dos Itens/Missões** (`PT-BR` ↔ `EN` independente), **Tema Visual** (`Escuro Orokin` ↔ `Claro Orokin Ivory`), preferência de movimento reduzido, backups automáticos rotacionados em `usuario.db` (no modo local) e exportação/importação JSON portável (inclusive para o modo web).
 
-### 2.17 Aplicativo Desktop Multiplataforma Futuro (Tauri) + Recursos Pós-1.0
-- **Status:** `Pós-1.0` (Fase 8) · **Prioridade:** Média (arquitetura preparada desde a Fase 1)
+### 2.17 Pós-v1.1 / v2+: Hospedagem Web → Desktop (Tauri) + Recursos "Mais Tarde"
+- **Status:** `Mais tarde (v2+)` · **Prioridade:** Pós-v1.1
 - **Inclui:**
-  - Empacotamento desktop com **Tauri** para Linux (AppImage/`.deb`/`.tar.gz`) e Windows (`.msi`/`.exe`) reutilizando o `core` Rust;
-  - Bandeja do sistema e notificações locais de ciclos/fissuras;
-  - **Histórico de preços** local em `cache.db`;
-  - **Calculadora de Void Traces** necessários para refinar relíquias da fila;
-  - **Rastreador de Sindicatos**;
-  - **Planejador de Builds** (simulador de mods/atributos);
-  - **Auxiliar visual opcional por Captura/OCR de tela de Fissura**: sujeito obrigatoriamente a validação técnica prévia (captura em Wayland/X11/Windows + precisão OCR) e análise específica dos Termos de Uso antes de qualquer código ser escrito.
+  - Publicação do servidor Rust como **site web hospedado** para você e amigos/clã (com armazenamento pessoal no navegador do visitante);
+  - Empacotamento desktop com **Tauri** para Linux (AppImage/`.deb`) e Windows (`.msi`/`.exe`) reutilizando o `core` Rust;
+  - **Forja / Foundry Helper**, **Editor Visual do Mapa Estelar**, **Riven Grader / organizador**, **Histórico de preços e Trade Log**, **Notificações**, **Ordens 1-clique no `warframe.market`** e estudos opcionais de **`EE.log`** e **Overlay OCR externo** (sujeito a viabilidade técnica Wayland/X11/Windows e análise prévia dos Termos de Uso).

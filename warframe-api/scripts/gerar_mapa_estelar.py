@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Gera dados-reais.json e copia/otimiza os ativos reais do Sistema de Origem para /mapa-estelar-beta/."""
 
+import argparse
 from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
 import re
 import shutil
+import sys
 import unicodedata
 import urllib.request
 
@@ -14,12 +16,21 @@ from PIL import Image
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 WARFRAME_API = SCRIPT_DIR.parent
+REPO_ROOT = WARFRAME_API.parent
 STATIC_BETA = WARFRAME_API / "src/main/resources/static/mapa-estelar-beta"
 ASSETS_PLANETS = STATIC_BETA / "assets/planetas"
 ASSETS_ITEMS = STATIC_BETA / "assets/itens"
 CACHE_DIR = SCRIPT_DIR / "cache-drops"
 
-IMGS_ROOT = Path("/home/joaovt/Área de trabalho/warframe/imagens-mapa-estelar")
+
+def resolve_acervo_root(cli_path=None):
+    raw = cli_path or os.environ.get("WARFRAME_ASSETS_DIR")
+    if raw:
+        return Path(raw).expanduser().resolve()
+    return (REPO_ROOT / "imagens-mapa-estelar").resolve()
+
+
+IMGS_ROOT = resolve_acervo_root()
 REGIONS_PATH = IMGS_ROOT / "dados/ExportRegions_en.json"
 INDEX_PATH = IMGS_ROOT / "indice-itens-e-planetas.json"
 PLANETS_SRC = IMGS_ROOT / "planetas/recortes-webp"
@@ -1385,7 +1396,44 @@ def make_enemy_cards(node, planet_cfg, enemy_idx, icons):
     return cards
 
 
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Gera dados-reais.json e copia os ativos WebP do Sistema de Origem para /mapa-estelar-beta/."
+    )
+    parser.add_argument(
+        "--acervo",
+        help="Caminho do diretório do acervo bruto (padrão: $WARFRAME_ASSETS_DIR ou <repo>/imagens-mapa-estelar).",
+    )
+    return parser.parse_args(argv)
+
+
+def configure_acervo_paths(acervo_root):
+    global IMGS_ROOT, REGIONS_PATH, INDEX_PATH, PLANETS_SRC
+    IMGS_ROOT = acervo_root
+    REGIONS_PATH = IMGS_ROOT / "dados/ExportRegions_en.json"
+    INDEX_PATH = IMGS_ROOT / "indice-itens-e-planetas.json"
+    PLANETS_SRC = IMGS_ROOT / "planetas/recortes-webp"
+
+
+def validate_acervo_paths():
+    missing = [p for p in (IMGS_ROOT, REGIONS_PATH, INDEX_PATH, PLANETS_SRC) if not p.exists()]
+    if missing:
+        detalhes = "\n  - ".join(str(p) for p in missing)
+        print(
+            "Erro: acervo bruto de imagens/regiões não encontrado.\n"
+            f"O acervo bruto fica fora do Git. Caminho esperado: {IMGS_ROOT}\n"
+            f"Itens ausentes:\n  - {detalhes}\n"
+            "Informe --acervo /caminho/para/imagens-mapa-estelar ou defina WARFRAME_ASSETS_DIR.",
+            file=sys.stderr,
+        )
+        sys.exit(2)
+
+
 def main():
+    args = parse_args()
+    configure_acervo_paths(resolve_acervo_root(args.acervo))
+    validate_acervo_paths()
+
     with REGIONS_PATH.open("r", encoding="utf-8") as fh:
         regions = json.load(fh)["ExportRegions"]
 
