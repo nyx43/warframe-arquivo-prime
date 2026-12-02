@@ -1,20 +1,24 @@
+use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::Arc;
 use std::time::Duration;
 
 use arquivo_prime_core::{
-    ApiError, CoreService, ImportarInventarioResultado, Inventario, InventarioExport,
+    ApiError, CatalogHoverCard, CatalogItemDetail, CatalogItemList, CatalogSearchResult,
+    CatalogStatus, CoreService, ImportarInventarioResultado, Inventario, InventarioExport,
     MigracaoResultado, PecaPrimeEntrada, PecaPrimeSaida, RecompensaEntrada, RecompensaSaida,
-    ReliquiaEntrada, ReliquiaSaida, UserConfig, WarframePrimeEntrada, WarframePrimeSaida,
+    ReliquiaEntrada, ReliquiaSaida, SyncResult, UserConfig, WarframePrimeEntrada,
+    WarframePrimeSaida,
 };
-use axum::extract::{Path, Query, State};
+use axum::body::Bytes;
+use axum::extract::{Path as AxumPath, Query, State};
 use axum::http::{header, HeaderMap, HeaderValue, Method, StatusCode};
-use axum::response::IntoResponse;
+use axum::response::{IntoResponse, Redirect};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde::{Deserialize, Serialize};
 use tokio::process::Command;
-use tokio::sync::Mutex;
+use tokio::sync::{watch, Mutex};
 use tower_http::cors::{AllowOrigin, CorsLayer};
 use tower_http::services::ServeDir;
 
@@ -28,15 +32,74 @@ pub struct AppState {
     pub core: CoreService,
     pub config: Arc<ServerConfig>,
     pub catalogo_lock: Arc<Mutex<()>>,
+    pub sync_lock: Arc<Mutex<()>>,
+    pub ready_rx: watch::Receiver<bool>,
+    ready_tx: Arc<watch::Sender<bool>>,
 }
 
 impl AppState {
     pub fn new(core: CoreService, config: ServerConfig) -> Self {
-        Self {
+        let config = Arc::new(config);
+        let catalogo_lock = Arc::new(Mutex::new(()));
+        let sync_lock = Arc::new(Mutex::new(()));
+        let (ready_tx, ready_rx) = watch::channel(false);
+        let ready_tx = Arc::new(ready_tx);
+
+        let state = Self {
             core,
-            config: Arc::new(config),
-            catalogo_lock: Arc::new(Mutex::new(())),
+            config,
+            catalogo_lock,
+            sync_lock,
+            ready_rx,
+            ready_tx,
+        };
+        state.spawn_initial_seed();
+        state
+    }
+
+    fn spawn_initial_seed(&self) {
+        let core = self.core.clone();
+        let config = self.config.clone();
+        let sync_lock = self.sync_lock.clone();
+        let ready_tx = self.ready_tx.clone();
+
+        let Ok(handle) = tokio::runtime::Handle::try_current() else {
+            let _ = ready_tx.send(true);
+            return;
+        };
+
+        handle.spawn(async move {
+            let _guard = sync_lock.lock().await;
+            let res = tokio::task::spawn_blocking(move || -> Result<(), ApiError> {
+                let status = core.enciclopedia_status()?;
+                if status.total_items > 0 {
+                    return Ok(());
+                }
+                let _ = run_local_sync(&core, &config)?;
+                Ok(())
+            })
+            .await;
+
+            match res {
+                Ok(Ok(())) => {}
+                Ok(Err(err)) => {
+                    tracing::warn!("Auto-seed inicial de catalogo.db falhou: {err}");
+                }
+                Err(err) => {
+                    tracing::warn!("Falha ao aguardar auto-seed inicial: {err}");
+                }
+            }
+
+            let _ = ready_tx.send(true);
+        });
+    }
+
+    pub async fn wait_catalog_ready(&self) {
+        let mut rx = self.ready_rx.clone();
+        if *rx.borrow_and_update() {
+            return;
         }
+        let _ = rx.wait_for(|ready| *ready).await;
     }
 }
 
@@ -59,14 +122,50 @@ struct RecompensaQuery {
     peca_id: Option<String>,
 }
 
+#[derive(Debug, Deserialize)]
+struct EnciclopediaBuscaQuery {
+    #[serde(default)]
+    q: Option<String>,
+    lang: Option<String>,
+    kind: Option<String>,
+    limit: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+struct EnciclopediaItensQuery {
+    kind: Option<String>,
+    lang: Option<String>,
+    page: Option<String>,
+    limit: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+struct EnciclopediaLangQuery {
+    lang: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+struct SincronizarPayload {
+    mode: Option<String>,
+}
+
 pub fn build_router(state: AppState) -> Router {
     let static_service =
         ServeDir::new(&state.config.static_dir).append_index_html_on_directories(true);
+    let enciclopedia_service =
+        ServeDir::new(state.config.web_dir.join("enciclopedia"))
+            .append_index_html_on_directories(true);
 
     let api_router = Router::new()
         .route("/saude", get(saude))
         .route("/catalogo", get(consultar_catalogo))
         .route("/catalogo/atualizar", post(atualizar_catalogo))
+        .route("/enciclopedia/status", get(enciclopedia_status))
+        .route("/enciclopedia/busca", get(enciclopedia_busca))
+        .route("/enciclopedia/itens", get(enciclopedia_itens))
+        .route("/enciclopedia/itens/{id}", get(enciclopedia_detalhe))
+        .route("/enciclopedia/hover/{id}", get(enciclopedia_hover))
+        .route("/enciclopedia/sincronizar", post(sincronizar_enciclopedia))
         .route("/warframes", get(listar_warframes).post(criar_warframe))
         .route(
             "/warframes/{id}",
@@ -102,6 +201,11 @@ pub fn build_router(state: AppState) -> Router {
 
     let mut router = Router::new()
         .nest("/api", api_router)
+        .route(
+            "/enciclopedia",
+            get(|| async { Redirect::permanent("/enciclopedia/") }),
+        )
+        .nest_service("/enciclopedia/", enciclopedia_service)
         .fallback_service(static_service)
         .with_state(state.clone());
 
@@ -175,6 +279,51 @@ fn parse_optional_query_id(raw: Option<String>, field: &str) -> Result<Option<i6
             .map(Some)
             .map_err(|_| ServerError::bad_request_field(field, "Use um ID numérico válido.")),
     }
+}
+
+fn parse_optional_query_usize(raw: Option<String>, field: &str) -> Result<Option<usize>, ServerError> {
+    match raw {
+        None => Ok(None),
+        Some(val) if val.trim().is_empty() => Ok(None),
+        Some(val) => val
+            .trim()
+            .parse::<usize>()
+            .map(Some)
+            .map_err(|_| ServerError::bad_request_field(field, "Use um número inteiro positivo válido.")),
+    }
+}
+
+fn collect_fixture_files(fixtures_dir: Option<&Path>) -> Vec<PathBuf> {
+    let Some(dir) = fixtures_dir else {
+        return Vec::new();
+    };
+    if !dir.is_dir() {
+        return Vec::new();
+    }
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return Vec::new();
+    };
+    let mut files: Vec<PathBuf> = entries
+        .filter_map(|e| e.ok().map(|entry| entry.path()))
+        .filter(|p| {
+            p.is_file()
+                && p.extension()
+                    .and_then(|ext| ext.to_str())
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case("json"))
+        })
+        .collect();
+    files.sort();
+    files
+}
+
+fn run_local_sync(core: &CoreService, config: &ServerConfig) -> Result<SyncResult, ApiError> {
+    let fixture_paths = collect_fixture_files(config.fixtures_dir.as_deref());
+    let fixture_refs: Vec<&Path> = fixture_paths.iter().map(PathBuf::as_path).collect();
+    core.sincronizar_catalogo_local_com_fixtures(
+        config.catalogo_arquivo.as_deref(),
+        config.dados_reais_arquivo.as_deref(),
+        &fixture_refs,
+    )
 }
 
 async fn api_not_found() -> ServerError {
@@ -295,7 +444,7 @@ async fn listar_warframes(
 
 async fn buscar_warframe(
     State(state): State<AppState>,
-    Path(raw_id): Path<String>,
+    AxumPath(raw_id): AxumPath<String>,
 ) -> Result<Json<WarframePrimeSaida>, ServerError> {
     let id = parse_path_id(&raw_id)?;
     let core = state.core;
@@ -319,7 +468,7 @@ async fn criar_warframe(
 
 async fn atualizar_warframe(
     State(state): State<AppState>,
-    Path(raw_id): Path<String>,
+    AxumPath(raw_id): AxumPath<String>,
     ApiJson(entrada): ApiJson<WarframePrimeEntrada>,
 ) -> Result<Json<WarframePrimeSaida>, ServerError> {
     let id = parse_path_id(&raw_id)?;
@@ -330,7 +479,7 @@ async fn atualizar_warframe(
 
 async fn excluir_warframe(
     State(state): State<AppState>,
-    Path(raw_id): Path<String>,
+    AxumPath(raw_id): AxumPath<String>,
 ) -> Result<StatusCode, ServerError> {
     let id = parse_path_id(&raw_id)?;
     let core = state.core;
@@ -354,7 +503,7 @@ async fn listar_pecas(
 
 async fn buscar_peca(
     State(state): State<AppState>,
-    Path(raw_id): Path<String>,
+    AxumPath(raw_id): AxumPath<String>,
 ) -> Result<Json<PecaPrimeSaida>, ServerError> {
     let id = parse_path_id(&raw_id)?;
     let core = state.core;
@@ -378,7 +527,7 @@ async fn criar_peca(
 
 async fn atualizar_peca(
     State(state): State<AppState>,
-    Path(raw_id): Path<String>,
+    AxumPath(raw_id): AxumPath<String>,
     ApiJson(entrada): ApiJson<PecaPrimeEntrada>,
 ) -> Result<Json<PecaPrimeSaida>, ServerError> {
     let id = parse_path_id(&raw_id)?;
@@ -389,7 +538,7 @@ async fn atualizar_peca(
 
 async fn excluir_peca(
     State(state): State<AppState>,
-    Path(raw_id): Path<String>,
+    AxumPath(raw_id): AxumPath<String>,
 ) -> Result<StatusCode, ServerError> {
     let id = parse_path_id(&raw_id)?;
     let core = state.core;
@@ -411,7 +560,7 @@ async fn listar_reliquias(
 
 async fn buscar_reliquia(
     State(state): State<AppState>,
-    Path(raw_id): Path<String>,
+    AxumPath(raw_id): AxumPath<String>,
 ) -> Result<Json<ReliquiaSaida>, ServerError> {
     let id = parse_path_id(&raw_id)?;
     let core = state.core;
@@ -435,7 +584,7 @@ async fn criar_reliquia(
 
 async fn atualizar_reliquia(
     State(state): State<AppState>,
-    Path(raw_id): Path<String>,
+    AxumPath(raw_id): AxumPath<String>,
     ApiJson(entrada): ApiJson<ReliquiaEntrada>,
 ) -> Result<Json<ReliquiaSaida>, ServerError> {
     let id = parse_path_id(&raw_id)?;
@@ -446,7 +595,7 @@ async fn atualizar_reliquia(
 
 async fn excluir_reliquia(
     State(state): State<AppState>,
-    Path(raw_id): Path<String>,
+    AxumPath(raw_id): AxumPath<String>,
 ) -> Result<StatusCode, ServerError> {
     let id = parse_path_id(&raw_id)?;
     let core = state.core;
@@ -470,7 +619,7 @@ async fn listar_recompensas(
 
 async fn buscar_recompensa(
     State(state): State<AppState>,
-    Path(raw_id): Path<String>,
+    AxumPath(raw_id): AxumPath<String>,
 ) -> Result<Json<RecompensaSaida>, ServerError> {
     let id = parse_path_id(&raw_id)?;
     let core = state.core;
@@ -494,7 +643,7 @@ async fn criar_recompensa(
 
 async fn atualizar_recompensa(
     State(state): State<AppState>,
-    Path(raw_id): Path<String>,
+    AxumPath(raw_id): AxumPath<String>,
     ApiJson(entrada): ApiJson<RecompensaEntrada>,
 ) -> Result<Json<RecompensaSaida>, ServerError> {
     let id = parse_path_id(&raw_id)?;
@@ -505,7 +654,7 @@ async fn atualizar_recompensa(
 
 async fn excluir_recompensa(
     State(state): State<AppState>,
-    Path(raw_id): Path<String>,
+    AxumPath(raw_id): AxumPath<String>,
 ) -> Result<StatusCode, ServerError> {
     let id = parse_path_id(&raw_id)?;
     let core = state.core;
@@ -571,4 +720,131 @@ async fn salvar_config(
     let core = state.core;
     let saved = run_blocking(move || core.salvar_config(&config)).await?;
     Ok(Json(saved))
+}
+
+// -------------------------------------------------------------------------
+// Enciclopédia Canônica (catalogo.db)
+// -------------------------------------------------------------------------
+
+enum SyncMode {
+    Local,
+    Online,
+}
+
+fn parse_sync_mode(headers: &HeaderMap, body: &Bytes) -> Result<SyncMode, ServerError> {
+    let has_body = body.iter().any(|b| !b.is_ascii_whitespace());
+    if !has_body {
+        if headers.contains_key(header::CONTENT_TYPE) {
+            ensure_json_content_type(headers)?;
+        }
+        return Ok(SyncMode::Local);
+    }
+
+    ensure_json_content_type(headers)?;
+    let parsed: SincronizarPayload = serde_json::from_slice(body)
+        .map_err(|_| ServerError::bad_request_field("payload", "JSON inválido."))?;
+
+    match parsed.mode.as_deref().map(str::trim) {
+        None | Some("") => Ok(SyncMode::Local),
+        Some(m) if m.eq_ignore_ascii_case("local") => Ok(SyncMode::Local),
+        Some(m) if m.eq_ignore_ascii_case("online") => Ok(SyncMode::Online),
+        Some(_) => Err(ServerError::bad_request_field(
+            "mode",
+            "Modo inválido. Use 'local' ou 'online'.",
+        )),
+    }
+}
+
+async fn enciclopedia_status(
+    State(state): State<AppState>,
+) -> Result<Json<CatalogStatus>, ServerError> {
+    state.wait_catalog_ready().await;
+    let core = state.core;
+    let status = run_blocking(move || core.enciclopedia_status()).await?;
+    Ok(Json(status))
+}
+
+async fn enciclopedia_busca(
+    State(state): State<AppState>,
+    Query(query): Query<EnciclopediaBuscaQuery>,
+) -> Result<Json<CatalogSearchResult>, ServerError> {
+    let limit = parse_optional_query_usize(query.limit, "limit")?;
+    let q = query.q.unwrap_or_default();
+    let lang = query.lang;
+    let kind = query.kind;
+
+    state.wait_catalog_ready().await;
+    let core = state.core;
+    let res = run_blocking(move || {
+        core.enciclopedia_buscar(&q, lang.as_deref(), kind.as_deref(), limit)
+    })
+    .await?;
+    Ok(Json(res))
+}
+
+async fn enciclopedia_itens(
+    State(state): State<AppState>,
+    Query(query): Query<EnciclopediaItensQuery>,
+) -> Result<Json<CatalogItemList>, ServerError> {
+    let page = parse_optional_query_usize(query.page, "page")?;
+    let limit = parse_optional_query_usize(query.limit, "limit")?;
+    let kind = query.kind;
+    let lang = query.lang;
+
+    state.wait_catalog_ready().await;
+    let core = state.core;
+    let res = run_blocking(move || {
+        core.enciclopedia_listar(kind.as_deref(), lang.as_deref(), page, limit)
+    })
+    .await?;
+    Ok(Json(res))
+}
+
+async fn enciclopedia_detalhe(
+    State(state): State<AppState>,
+    AxumPath(canonical_id): AxumPath<String>,
+    Query(query): Query<EnciclopediaLangQuery>,
+) -> Result<Json<CatalogItemDetail>, ServerError> {
+    state.wait_catalog_ready().await;
+    let core = state.core;
+    let lang = query.lang;
+    let res = run_blocking(move || core.enciclopedia_detalhe(&canonical_id, lang.as_deref())).await?;
+    Ok(Json(res))
+}
+
+async fn enciclopedia_hover(
+    State(state): State<AppState>,
+    AxumPath(canonical_id): AxumPath<String>,
+    Query(query): Query<EnciclopediaLangQuery>,
+) -> Result<Json<CatalogHoverCard>, ServerError> {
+    state.wait_catalog_ready().await;
+    let core = state.core;
+    let lang = query.lang;
+    let res = run_blocking(move || core.enciclopedia_hover(&canonical_id, lang.as_deref())).await?;
+    Ok(Json(res))
+}
+
+async fn sincronizar_enciclopedia(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Result<Json<SyncResult>, ServerError> {
+    let mode = parse_sync_mode(&headers, &body)?;
+
+    let Ok(_guard) = state.sync_lock.try_lock() else {
+        return Err(ServerError::conflict(
+            "A sincronização da enciclopédia já está em andamento.",
+        ));
+    };
+
+    let core = state.core.clone();
+    let config = state.config.clone();
+    let result = run_blocking(move || match mode {
+        SyncMode::Local => run_local_sync(&core, &config),
+        SyncMode::Online => core.sincronizar_catalogo_online(),
+    })
+    .await?;
+
+    let _ = state.ready_tx.send(true);
+    Ok(Json(result))
 }

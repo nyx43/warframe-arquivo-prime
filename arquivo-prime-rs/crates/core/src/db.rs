@@ -77,17 +77,110 @@ const USUARIO_MIGRATIONS: &[Migration] = &[Migration {
     "#,
 }];
 
-const CATALOGO_MIGRATIONS: &[Migration] = &[Migration {
-    version: 1,
-    name: "001_initial_catalogo",
-    sql: r#"
-        CREATE TABLE IF NOT EXISTS catalog_meta (
-            meta_key TEXT PRIMARY KEY,
-            value_text TEXT NOT NULL,
-            updated_at TEXT NOT NULL
-        );
-    "#,
-}];
+const CATALOGO_MIGRATIONS: &[Migration] = &[
+    Migration {
+        version: 1,
+        name: "001_initial_catalogo",
+        sql: r#"
+            CREATE TABLE IF NOT EXISTS catalog_meta (
+                meta_key TEXT PRIMARY KEY,
+                value_text TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+        "#,
+    },
+    Migration {
+        version: 2,
+        name: "002_canonical_catalog_fts5",
+        sql: r#"
+            CREATE TABLE IF NOT EXISTS canonical_items (
+                canonical_id TEXT PRIMARY KEY,
+                kind TEXT NOT NULL,
+                subkind TEXT,
+                rarity TEXT,
+                mastery_req INTEGER NOT NULL DEFAULT 0,
+                ducats INTEGER,
+                vaulted INTEGER,
+                craftable INTEGER NOT NULL DEFAULT 0,
+                icon_asset TEXT,
+                metadata_json TEXT
+            );
+            CREATE INDEX IF NOT EXISTS idx_canonical_items_kind
+                ON canonical_items(kind);
+
+            CREATE TABLE IF NOT EXISTS item_external_ids (
+                canonical_id TEXT NOT NULL REFERENCES canonical_items(canonical_id) ON DELETE CASCADE,
+                source TEXT NOT NULL,
+                external_id TEXT NOT NULL,
+                PRIMARY KEY (source, external_id)
+            );
+            CREATE INDEX IF NOT EXISTS idx_item_external_ids_canonical
+                ON item_external_ids(canonical_id);
+
+            CREATE TABLE IF NOT EXISTS item_translations (
+                canonical_id TEXT NOT NULL REFERENCES canonical_items(canonical_id) ON DELETE CASCADE,
+                lang TEXT NOT NULL,
+                name TEXT NOT NULL,
+                short_desc TEXT,
+                effect_template TEXT,
+                PRIMARY KEY (canonical_id, lang)
+            );
+            CREATE INDEX IF NOT EXISTS idx_item_translations_lang_name
+                ON item_translations(lang, name);
+
+            CREATE VIRTUAL TABLE IF NOT EXISTS items_fts USING fts5(
+                canonical_id UNINDEXED,
+                lang UNINDEXED,
+                kind UNINDEXED,
+                search_text,
+                tokenize='unicode61 remove_diacritics 2'
+            );
+
+            CREATE TABLE IF NOT EXISTS recipes (
+                result_id TEXT PRIMARY KEY REFERENCES canonical_items(canonical_id) ON DELETE CASCADE,
+                build_price INTEGER NOT NULL DEFAULT 0,
+                build_time_sec INTEGER NOT NULL DEFAULT 0,
+                result_qty INTEGER NOT NULL DEFAULT 1
+            );
+
+            CREATE TABLE IF NOT EXISTS recipe_ingredients (
+                recipe_id TEXT NOT NULL REFERENCES recipes(result_id) ON DELETE CASCADE,
+                ingredient_id TEXT NOT NULL REFERENCES canonical_items(canonical_id) ON DELETE CASCADE,
+                quantity INTEGER NOT NULL CHECK (quantity > 0),
+                PRIMARY KEY (recipe_id, ingredient_id)
+            );
+            CREATE INDEX IF NOT EXISTS idx_recipe_ingredients_ingredient
+                ON recipe_ingredients(ingredient_id);
+
+            CREATE TABLE IF NOT EXISTS relic_rewards (
+                relic_id TEXT NOT NULL REFERENCES canonical_items(canonical_id) ON DELETE CASCADE,
+                reward_id TEXT NOT NULL REFERENCES canonical_items(canonical_id) ON DELETE CASCADE,
+                rarity TEXT NOT NULL,
+                chance_intact REAL NOT NULL,
+                chance_exceptional REAL NOT NULL,
+                chance_flawless REAL NOT NULL,
+                chance_radiant REAL NOT NULL,
+                PRIMARY KEY (relic_id, reward_id)
+            );
+            CREATE INDEX IF NOT EXISTS idx_relic_rewards_reward
+                ON relic_rewards(reward_id);
+
+            CREATE TABLE IF NOT EXISTS item_drop_sources (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                item_id TEXT NOT NULL REFERENCES canonical_items(canonical_id) ON DELETE CASCADE,
+                source_type TEXT NOT NULL,
+                source_id TEXT NOT NULL,
+                source_label TEXT NOT NULL,
+                rotation TEXT,
+                rarity TEXT,
+                chance REAL,
+                map_hash TEXT
+            );
+            CREATE INDEX IF NOT EXISTS idx_item_drop_sources_item_id
+                ON item_drop_sources(item_id);
+        "#,
+    },
+];
 
 const CACHE_MIGRATIONS: &[Migration] = &[Migration {
     version: 1,

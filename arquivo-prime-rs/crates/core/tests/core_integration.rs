@@ -88,7 +88,7 @@ fn db_pragmas_migrations_and_auxiliary_dbs_initialized() {
     let db = svc.db();
 
     assert_eq!(db.schema_version_usuario().unwrap(), 1);
-    assert_eq!(db.schema_version_catalogo().unwrap(), 1);
+    assert_eq!(db.schema_version_catalogo().unwrap(), 2);
     assert_eq!(db.schema_version_cache().unwrap(), 1);
 
     {

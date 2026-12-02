@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d13">
+  <meta name="description" content="Enciclopédia canônica bilíngue do Arquivo Prime para Warframes, Armas, Mods, Relíquias, Receitas e Tabelas de Drop.">
+  <title>Enciclopédia · Arquivo Prime</title>
+  <script>
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem("arquivoPrime.enciclopedia.prefs") || "{}");
+        var theme = saved.theme === "light" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", theme);
+        if (saved.uiLang === "en" || saved.uiLang === "pt-BR") {
+          document.documentElement.lang = saved.uiLang;
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./enciclopedia.css">
+  <script type="module" src="./enciclopedia.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skipToContent">Pular para o conteúdo</a>
+
+  <header class="topbar" role="banner">
+    <div class="topbar-left">
+      <a class="brand" href="#/" aria-label="Arquivo Prime Enciclopédia">
+        <span class="brand-icon" aria-hidden="true"></span>
+        <span class="brand-copy">
+          <span class="brand-title">ARQUIVO <strong>PRIME</strong></span>
+          <span class="brand-sub" data-i18n="brandSub">ENCICLOPÉDIA</span>
+        </span>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Navegação principal">
+        <a class="nav-link" href="/" data-i18n="navCatalog">Catálogo &amp; Inventário</a>
+        <a class="nav-link" href="/mapa-estelar-beta/index.html" data-i18n="navStarChart">Mapa Estelar 3D</a>
+        <a class="nav-link is-active" href="#/" aria-current="page" data-i18n="navWiki">Enciclopédia</a>
+      </nav>
+    </div>
+
+    <div class="topbar-search">
+      <label class="sr-only" for="global-search" data-i18n="searchLabel">Buscar na enciclopédia</label>
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="8.5" cy="8.5" r="5.5"></circle>
+          <path d="M12.8 12.8 17 17" stroke-linecap="round"></path>
+        </svg>
+        <input
+          id="global-search"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Buscar Warframe, Mod, Relíquia, Nó..."
+          aria-keyshortcuts="/ Control+K"
+        >
+        <button type="button" id="search-clear" class="search-clear" hidden aria-label="Limpar busca">×</button>
+        <span class="search-kbd" aria-hidden="true"><kbd>/</kbd> <kbd>Ctrl+K</kbd></span>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div id="catalog-status-pill" class="status-pill" aria-live="polite" title="Status do catálogo local">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="catalog-status-text" class="tabular-nums">Carregando...</span>
+      </div>
+
+      <div class="lang-group" role="group" aria-label="Seletores de idioma">
+        <label class="select-chip" for="ui-lang-select">
+          <span data-i18n="uiLangLabel">UI</span>
+          <select id="ui-lang-select" aria-label="Idioma da Interface">
+            <option value="pt-BR">PT-BR</option>
+            <option value="en">EN</option>
+          </select>
+        </label>
+
+        <label class="select-chip" for="item-lang-select">
+          <span data-i18n="itemLangLabel">Itens</span>
+          <select id="item-lang-select" aria-label="Idioma dos Itens">
+            <option value="pt-BR">PT-BR</option>
+            <option value="en">EN</option>
+          </select>
+        </label>
+      </div>
+
+      <button type="button" id="theme-toggle" class="icon-toggle" aria-label="Alternar tema escuro/claro" aria-pressed="false">
+        <svg class="icon-sun" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <circle cx="10" cy="10" r="3.6"></circle>
+          <path d="M10 2.2v1.8M10 16v1.8M2.2 10H4M16 10h1.8M4.5 4.5l1.3 1.3M14.2 14.2l1.3 1.3M15.5 4.5l-1.3 1.3M5.8 14.2l-1.3 1.3" stroke-linecap="round"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M15.8 12.6A6.5 6.5 0 0 1 7.4 4.2a6.6 6.6 0 1 0 8.4 8.4Z" stroke-linejoin="round"></path>
+        </svg>
+        <span class="theme-label" id="theme-label">Escuro</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content" class="workspace" tabindex="-1">
+    <div id="sync-banner" class="banner" role="status" aria-live="polite" hidden></div>
+
+    <section id="catalog-view" class="catalog-view" aria-label="Catálogo da Enciclopédia">
+      <div class="prime-panel hero-strip">
+        <div class="hero-copy">
+          <span class="eyebrow" data-i18n="heroEyebrow">ENCICLOPÉDIA CANÔNICA · BASE OFICIAL DE</span>
+          <h1 id="catalog-heading" data-i18n="heroTitle">Acervo do Sistema de Origem</h1>
+          <p id="catalog-subtitle" class="muted">Consulte equipamentos, mods por rank, relíquias, receitas e tabelas de drop.</p>
+        </div>
+        <div class="hero-actions">
+          <button type="button" id="btn-sync-local" class="btn btn-quiet" data-sync-mode="local">
+            <span data-i18n="reloadLocal">Recarregar Catálogo Local</span>
+          </button>
+          <button type="button" id="btn-sync-online" class="btn btn-primary" data-sync-mode="online">
+            <span data-i18n="syncOnline">Sincronizar PublicExport</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div id="kind-filters" class="kind-filters" role="tablist" aria-label="Filtrar por categoria"></div>
+
+        <div class="toolbar-meta">
+          <span id="results-summary" class="results-summary tabular-nums"></span>
+          <div class="view-switch" role="group" aria-label="Modo de exibição">
+            <button type="button" class="view-btn is-active" data-view-mode="grid" aria-pressed="true" title="Grade">
+              <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <rect x="2" y="2" width="5.5" height="5.5" rx="1"></rect>
+                <rect x="10.5" y="2" width="5.5" height="5.5" rx="1"></rect>
+                <rect x="2" y="10.5" width="5.5" height="5.5" rx="1"></rect>
+                <rect x="10.5" y="10.5" width="5.5" height="5.5" rx="1"></rect>
+              </svg>
+              <span data-i18n="viewGrid">Grade</span>
+            </button>
+            <button type="button" class="view-btn" data-view-mode="list" aria-pressed="false" title="Lista">
+              <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                <path d="M3 4.5h12M3 9h12M3 13.5h12"></path>
+              </svg>
+              <span data-i18n="viewList">Lista</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="catalog-state" class="state-box" hidden></div>
+      <div id="catalog-grid" class="items-grid" data-layout="grid" aria-live="polite"></div>
+
+      <nav id="pagination" class="pagination" aria-label="Paginação" hidden></nav>
+    </section>
+
+    <section id="item-view" class="item-view" aria-label="Ficha do Item" hidden></section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="footer-inner">
+      <div class="footer-credits">
+        <span class="eyebrow" data-i18n="footerEyebrow">FONTES &amp; ATRIBUIÇÃO</span>
+        <p id="footer-attribution">
+          Digital Extremes Public Export &amp; Drop Tables · Warframe Wiki (<span class="license-tag">CC BY-SA 3.0</span>)
+        </p>
+      </div>
+      <div class="footer-actions">
+        <span id="footer-sync-meta" class="muted tabular-nums"></span>
+        <button type="button" class="btn btn-quiet btn-sm" data-footer-sync="local" data-i18n="reloadLocalShort">Recarregar Local</button>
+        <button type="button" class="btn btn-quiet btn-sm" data-footer-sync="online" data-i18n="syncOnlineShort">Sincronizar PublicExport</button>
+      </div>
+    </div>
+  </footer>
+
+  <aside id="hover-card" class="hover-card" role="tooltip" aria-hidden="true" hidden></aside>
+</body>
+</html>

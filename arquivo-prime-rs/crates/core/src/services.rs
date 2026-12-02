@@ -8,6 +8,12 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 use crate::backup;
+use crate::catalog_domain::{
+    CatalogHoverCard, CatalogItemDetail, CatalogItemList, CatalogSearchResult, CatalogStatus,
+    SyncResult,
+};
+use crate::catalog_importer;
+use crate::catalog_query;
 use crate::db::DatabaseManager;
 use crate::domain::{
     is_forbidden_key, ApiError, ImportarInventarioResultado, Inventario, InventarioExport,
@@ -619,6 +625,126 @@ impl CoreService {
     pub fn restaurar_backup_usuario(&self, backup_path: &Path) -> Result<(), ApiError> {
         let mut conn = self.db.lock_usuario()?;
         backup::restaurar_backup_usuario_conn(backup_path, &mut conn)
+    }
+
+    // -------------------------------------------------------------------------
+    // Enciclopédia / Catálogo Canônico (catalogo.db)
+    // -------------------------------------------------------------------------
+
+    pub fn enciclopedia_status(&self) -> Result<CatalogStatus, ApiError> {
+        let conn = self.db.lock_catalogo()?;
+        catalog_query::enciclopedia_status(&conn)
+    }
+
+    pub fn enciclopedia_buscar(
+        &self,
+        query: &str,
+        lang: Option<&str>,
+        kind: Option<&str>,
+        limit: Option<usize>,
+    ) -> Result<CatalogSearchResult, ApiError> {
+        let cat = self.db.lock_catalogo()?;
+        let usr = self.db.lock_usuario()?;
+        catalog_query::enciclopedia_buscar(&cat, &usr, query, lang, kind, limit)
+    }
+
+    pub fn enciclopedia_listar(
+        &self,
+        kind: Option<&str>,
+        lang: Option<&str>,
+        page: Option<usize>,
+        limit: Option<usize>,
+    ) -> Result<CatalogItemList, ApiError> {
+        let cat = self.db.lock_catalogo()?;
+        let usr = self.db.lock_usuario()?;
+        catalog_query::enciclopedia_listar(&cat, &usr, kind, lang, page, limit)
+    }
+
+    pub fn enciclopedia_detalhe(
+        &self,
+        canonical_id: &str,
+        lang: Option<&str>,
+    ) -> Result<CatalogItemDetail, ApiError> {
+        let cat = self.db.lock_catalogo()?;
+        let usr = self.db.lock_usuario()?;
+        catalog_query::enciclopedia_detalhe(&cat, &usr, canonical_id, lang)
+    }
+
+    pub fn enciclopedia_hover(
+        &self,
+        canonical_id: &str,
+        lang: Option<&str>,
+    ) -> Result<CatalogHoverCard, ApiError> {
+        let cat = self.db.lock_catalogo()?;
+        let usr = self.db.lock_usuario()?;
+        catalog_query::enciclopedia_hover(&cat, &usr, canonical_id, lang)
+    }
+
+    pub fn sincronizar_catalogo_local(
+        &self,
+        warframe_json_path: Option<&Path>,
+        dados_reais_path: Option<&Path>,
+    ) -> Result<SyncResult, ApiError> {
+        self.sincronizar_catalogo_local_com_fixtures(warframe_json_path, dados_reais_path, &[])
+    }
+
+    pub fn sincronizar_catalogo_local_com_fixtures(
+        &self,
+        warframe_json_path: Option<&Path>,
+        dados_reais_path: Option<&Path>,
+        fixtures: &[&Path],
+    ) -> Result<SyncResult, ApiError> {
+        let mut conn = self.db.lock_catalogo()?;
+        let stats = catalog_importer::importar_catalogo_local(
+            &mut conn,
+            warframe_json_path,
+            dados_reais_path,
+            fixtures,
+        )?;
+        let status = catalog_query::enciclopedia_status(&conn)?;
+        Ok(SyncResult {
+            synced: true,
+            mode: "local".to_string(),
+            status,
+            message: Some(format!(
+                "Catálogo local sincronizado: {} itens, {} receitas, {} drops.",
+                stats.total_items, stats.total_recipes, stats.total_drop_sources
+            )),
+        })
+    }
+
+    pub fn sincronizar_catalogo_online(&self) -> Result<SyncResult, ApiError> {
+        self.sincronizar_catalogo_online_com_base(catalog_importer::PUBLIC_EXPORT_BASE_URL)
+    }
+
+    pub fn sincronizar_catalogo_online_com_base(
+        &self,
+        base_url: &str,
+    ) -> Result<SyncResult, ApiError> {
+        let mut conn = self.db.lock_catalogo()?;
+        let (synced, message) =
+            catalog_importer::sincronizar_catalogo_online_com_base(&mut conn, base_url)?;
+        let status = catalog_query::enciclopedia_status(&conn)?;
+        Ok(SyncResult {
+            synced,
+            mode: "online".to_string(),
+            status,
+            message: Some(message),
+        })
+    }
+
+    pub fn importar_public_export_en_pt(
+        &self,
+        manifests_en: &[(&str, &str)],
+        manifests_pt: &[(&str, &str)],
+    ) -> Result<usize, ApiError> {
+        let mut conn = self.db.lock_catalogo()?;
+        catalog_importer::importar_public_export_en_pt(&mut conn, manifests_en, manifests_pt)
+    }
+
+    pub fn mapear_warframe_market_v2(&self, raw_json: &str) -> Result<usize, ApiError> {
+        let mut conn = self.db.lock_catalogo()?;
+        catalog_importer::mapear_warframe_market_v2(&mut conn, raw_json)
     }
 }
 

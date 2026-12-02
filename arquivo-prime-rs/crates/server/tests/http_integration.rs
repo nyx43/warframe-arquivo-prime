@@ -56,12 +56,24 @@ impl TestHarness {
         let paths = AppPaths::from_root(root.join("app"));
         let db = Arc::new(DatabaseManager::open(paths).unwrap());
         let core = CoreService::new(db);
+        let web_dir = root.join("web");
+        fs::create_dir_all(web_dir.join("enciclopedia")).unwrap();
+        fs::write(
+            web_dir.join("enciclopedia/index.html"),
+            "<!doctype html><html><body>Enciclopedia</body></html>",
+        )
+        .unwrap();
+
+        let dados_reais_arquivo = Some(static_dir.join("mapa-estelar-beta/dados-reais.json"));
         let config = ServerConfig {
             bind_addr: IpAddr::V4(Ipv4Addr::LOCALHOST),
             port: 0,
             cors_origins,
             static_dir,
+            web_dir,
             catalogo_arquivo,
+            dados_reais_arquivo,
+            fixtures_dir: None,
             warframe_catalogo_arquivo: None,
             warframe_catalogo_script: None,
         };

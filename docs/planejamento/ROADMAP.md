@@ -57,13 +57,13 @@ Nenhuma fase é considerada concluída apenas porque "compila". Cada fase possui
 
 ---
 
-### Fase 2 — Motor de Dados, i18n PT-BR/EN e Enciclopédia / Wiki
+### Fase 2 — Motor de Dados, i18n PT-BR/EN e Enciclopédia / Wiki *(Concluída — ver [FASE-2-MOTOR-DADOS-WIKI.md](file:///home/joaovt/%C3%81rea%20de%20trabalho/warframe/docs/planejamento/FASE-2-MOTOR-DADOS-WIKI.md))*
 - **Objetivo:** Construir o núcleo canônico bilíngue e a enciclopédia integrada com busca global.
-- **Entregas:**
-  - Modelo completo de `canonical_items`, `item_external_ids` e `item_translations` dentro de `catalogo.db` (`PublicExport` EN + PT-BR, `ExportRecipes`, `ExportUpgrades`, Drop Tables, `warframe-items`);
-  - Índice de **Busca Global** (`SQLite FTS5`) por itens, mods, relíquias, inimigos e nós em PT-BR/EN;
-  - **Enciclopédia / Wiki interna:** fichas técnicas e de farm dedicadas no Arquivo Prime, **Hover Cards ricos** (imagem grande, descrição, raridade, locais de drop, estoque atual), créditos/data das fontes e alternância de Tema Escuro/Claro.
-- **Gate Fase 2:** 0 colisões de ID canônico; troca de idioma altera exibição sem alterar `usuario.db`; busca global e fichas funcionando offline.
+- **Entregas concluídas (`2026-12-02`):**
+  - Migração `002_canonical_catalog_fts5` em `catalogo.db` (`canonical_items`, `item_external_ids`, `item_translations`, `items_fts` com `unicode61 remove_diacritics 2`, `recipes`, `recipe_ingredients`, `relic_rewards`, `item_drop_sources`), importador local + `PublicExport` (`lzma-rs` + sanitizador JSON) + mapeador `warframe.market` v2 (`gameRef`);
+  - Endpoints `/api/enciclopedia/{status,busca,itens,itens/{id},hover/{id},sincronizar}` com auto-seed não-bloqueante no startup (`17,61–37,5 ms` cold-start, `11,99 MB` binário, `36,73–37,64 MB` `VmRSS`, `2.523` itens indexados) e estáticos em `/enciclopedia/`;
+  - Interface `/enciclopedia/` em HTML/CSS/ESM puro (Tema Escuro *Obsidian & Orokin* + Tema Claro *Orokin Ivory*, seletores independentes de idioma UI/Itens `PT-BR`/`EN`, atalhos `/` e `Ctrl+K`, Hover Cards, Carta de Mod 5:7 interativa com slider de rank, árvore de receitas, drops com link para o Mapa Estelar e atribuição `CC BY-SA 3.0`).
+- **Gate Fase 2:** Aprovado (`cargo clippy -D warnings` 0 warnings, `22/22` testes Rust, `paridade.test.mjs` `3/3`, `fase1-migracao.test.mjs` `5/5`, `fase2-enciclopedia.test.mjs` `8/8`, `inventario.test.mjs` `6/6`, invariante byte-a-byte de `usuario.db` na troca de idioma e Brave headless desktop Dark/Light + mobile `390×844` com `0` erros).
 
 ---
 

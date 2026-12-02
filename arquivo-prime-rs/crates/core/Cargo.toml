@@ -12,3 +12,5 @@ directories.workspace = true
 sha2.workspace = true
 chrono.workspace = true
 thiserror.workspace = true
+reqwest.workspace = true
+lzma-rs.workspace = true

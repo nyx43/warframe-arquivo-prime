@@ -25,6 +25,7 @@ async fn run() -> Result<(), String> {
     let core = CoreService::new(db);
     let addr = config.socket_addr();
     let static_dir = config.static_dir.clone();
+    let web_dir = config.web_dir.clone();
 
     let state = AppState::new(core, config);
     let app = build_router(state);
@@ -34,8 +35,9 @@ async fn run() -> Result<(), String> {
         .map_err(|e| format!("Erro ao escutar em {addr}: {e}"))?;
 
     info!(
-        "arquivo-prime-server escutando em http://{addr} (static={}, data={})",
+        "arquivo-prime-server escutando em http://{addr} (static={}, web={}, data={})",
         static_dir.display(),
+        web_dir.display(),
         paths.data_dir.display()
     );
 

@@ -8,7 +8,10 @@ pub struct ServerConfig {
     pub port: u16,
     pub cors_origins: Vec<String>,
     pub static_dir: PathBuf,
+    pub web_dir: PathBuf,
     pub catalogo_arquivo: Option<PathBuf>,
+    pub dados_reais_arquivo: Option<PathBuf>,
+    pub fixtures_dir: Option<PathBuf>,
     pub warframe_catalogo_arquivo: Option<PathBuf>,
     pub warframe_catalogo_script: Option<PathBuf>,
 }
@@ -41,6 +44,10 @@ impl ServerConfig {
             .map(PathBuf::from)
             .unwrap_or_else(resolve_default_static_dir);
 
+        let web_dir = env_non_empty("ARQUIVO_PRIME_WEB_DIR")
+            .map(PathBuf::from)
+            .unwrap_or_else(resolve_default_web_dir);
+
         let warframe_catalogo_arquivo = env_non_empty("WARFRAME_CATALOGO_ARQUIVO").map(PathBuf::from);
         let warframe_catalogo_script = env_non_empty("WARFRAME_CATALOGO_SCRIPT").map(PathBuf::from);
 
@@ -49,12 +56,21 @@ impl ServerConfig {
             .or_else(|| warframe_catalogo_arquivo.clone())
             .or_else(resolve_default_catalogo_arquivo);
 
+        let dados_reais_arquivo = env_non_empty("ARQUIVO_PRIME_DADOS_REAIS_ARQUIVO")
+            .map(PathBuf::from)
+            .or_else(|| resolve_default_dados_reais_arquivo(&static_dir));
+
+        let fixtures_dir = env_non_empty("ARQUIVO_PRIME_FIXTURES_DIR").map(PathBuf::from);
+
         Ok(Self {
             bind_addr,
             port,
             cors_origins,
             static_dir,
+            web_dir,
             catalogo_arquivo,
+            dados_reais_arquivo,
+            fixtures_dir,
             warframe_catalogo_arquivo,
             warframe_catalogo_script,
         })
@@ -86,6 +102,53 @@ fn resolve_default_static_dir() -> PathBuf {
             "static",
         ], Path::is_dir))
         .unwrap_or_else(|| PathBuf::from("./static"))
+}
+
+fn resolve_default_web_dir() -> PathBuf {
+    let candidates = [
+        PathBuf::from("./arquivo-prime-rs/web"),
+        PathBuf::from("../web"),
+        PathBuf::from("./web"),
+    ];
+    find_existing_dir(&candidates)
+        .or_else(|| {
+            find_relative_to_exe(
+                &[
+                    "arquivo-prime-rs/web",
+                    "../../web",
+                    "../../../web",
+                    "../../../arquivo-prime-rs/web",
+                    "../web",
+                    "web",
+                ],
+                Path::is_dir,
+            )
+        })
+        .unwrap_or_else(|| PathBuf::from("./arquivo-prime-rs/web"))
+}
+
+fn resolve_default_dados_reais_arquivo(static_dir: &Path) -> Option<PathBuf> {
+    let candidate = static_dir.join("mapa-estelar-beta/dados-reais.json");
+    if candidate.is_file() {
+        return Some(candidate);
+    }
+
+    let candidates = [
+        PathBuf::from("./warframe-api/src/main/resources/static/mapa-estelar-beta/dados-reais.json"),
+        PathBuf::from("../warframe-api/src/main/resources/static/mapa-estelar-beta/dados-reais.json"),
+        PathBuf::from("./static/mapa-estelar-beta/dados-reais.json"),
+    ];
+    find_existing_file(&candidates).or_else(|| {
+        find_relative_to_exe(
+            &[
+                "warframe-api/src/main/resources/static/mapa-estelar-beta/dados-reais.json",
+                "../../../warframe-api/src/main/resources/static/mapa-estelar-beta/dados-reais.json",
+                "../../warframe-api/src/main/resources/static/mapa-estelar-beta/dados-reais.json",
+                "static/mapa-estelar-beta/dados-reais.json",
+            ],
+            Path::is_file,
+        )
+    })
 }
 
 fn resolve_default_catalogo_arquivo() -> Option<PathBuf> {

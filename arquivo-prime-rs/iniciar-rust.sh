@@ -7,7 +7,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 export ARQUIVO_PRIME_STATIC_DIR="${ARQUIVO_PRIME_STATIC_DIR:-$REPO_ROOT/warframe-api/src/main/resources/static}"
+export ARQUIVO_PRIME_WEB_DIR="${ARQUIVO_PRIME_WEB_DIR:-$SCRIPT_DIR/web}"
 export ARQUIVO_PRIME_CATALOGO_ARQUIVO="${ARQUIVO_PRIME_CATALOGO_ARQUIVO:-$REPO_ROOT/warframe-api/src/main/resources/catalogo/warframe.json}"
+export ARQUIVO_PRIME_DADOS_REAIS_ARQUIVO="${ARQUIVO_PRIME_DADOS_REAIS_ARQUIVO:-$ARQUIVO_PRIME_STATIC_DIR/mapa-estelar-beta/dados-reais.json}"
 export BIND_ADDR="${BIND_ADDR:-127.0.0.1}"
 export PORT="${PORT:-8080}"
 

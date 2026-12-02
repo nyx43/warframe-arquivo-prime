@@ -34,6 +34,9 @@ pub enum ApiError {
     #[error("{recurso} com ID {id} não encontrado.")]
     NaoEncontrado { recurso: String, id: i64 },
 
+    #[error("{recurso} com ID {chave} não encontrado.")]
+    NaoEncontradoChave { recurso: String, chave: String },
+
     #[error("{detail}")]
     Conflito { detail: String },
 
@@ -59,6 +62,16 @@ impl ApiError {
         }
     }
 
+    pub fn nao_encontrado_chave(
+        recurso: impl Into<String>,
+        chave: impl Into<String>,
+    ) -> Self {
+        Self::NaoEncontradoChave {
+            recurso: recurso.into(),
+            chave: chave.into(),
+        }
+    }
+
     pub fn conflito() -> Self {
         Self::Conflito {
             detail: CONFLITO_DETAIL.to_string(),
@@ -78,7 +91,7 @@ impl ApiError {
     pub fn status_code(&self) -> u16 {
         match self {
             Self::Validacao { .. } => 400,
-            Self::NaoEncontrado { .. } => 404,
+            Self::NaoEncontrado { .. } | Self::NaoEncontradoChave { .. } => 404,
             Self::Conflito { .. } => 409,
             Self::Interno(_) => 500,
         }
@@ -94,6 +107,11 @@ impl ApiError {
             Self::NaoEncontrado { recurso, id } => ProblemDetail {
                 status: 404,
                 detail: format!("{recurso} com ID {id} não encontrado."),
+                campos: None,
+            },
+            Self::NaoEncontradoChave { recurso, chave } => ProblemDetail {
+                status: 404,
+                detail: format!("{recurso} com ID {chave} não encontrado."),
                 campos: None,
             },
             Self::Conflito { detail } => ProblemDetail {
