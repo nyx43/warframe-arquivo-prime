@@ -57,7 +57,12 @@
   --rarity-legendary: #cbe4f2;
   --rarity-riven: #c79ef5;
 
-  --stage-glow: radial-gradient(ellipse 72% 45% at 50% -8%, rgba(33, 63, 71, 0.48), transparent 72%);
+  --stage-glow:
+    radial-gradient(ellipse 72% 45% at 50% -8%, rgba(33, 63, 71, 0.45), transparent 72%),
+    radial-gradient(ellipse 46% 36% at 15% 18%, rgba(201, 164, 92, 0.08), transparent 70%);
+  --stage-grid:
+    linear-gradient(rgba(167, 224, 229, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(167, 224, 229, 0.025) 1px, transparent 1px);
   --shadow-panel: 0 12px 30px rgba(0, 0, 0, 0.42);
   --shadow-float: 0 18px 46px rgba(0, 0, 0, 0.65);
   --primary-btn-text: #151410;
@@ -101,6 +106,9 @@
   --rarity-riven: #6e44a3;
 
   --stage-glow: radial-gradient(ellipse 72% 42% at 50% -8%, rgba(21, 109, 120, 0.08), transparent 72%);
+  --stage-grid:
+    linear-gradient(rgba(21, 109, 120, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(21, 109, 120, 0.03) 1px, transparent 1px);
   --shadow-panel: 0 6px 20px rgba(17, 29, 41, 0.08);
   --shadow-float: 0 16px 38px rgba(17, 29, 41, 0.16);
   --primary-btn-text: #141c24;
@@ -135,9 +143,14 @@ body {
   display: flex;
   flex-direction: column;
   font: 14px/1.45 var(--font-body);
-  background: var(--stage-glow), var(--bg-void);
+  background-color: var(--bg-void);
+  background-image: var(--stage-glow), var(--stage-grid);
+  background-size: auto, auto, 48px 48px, 48px 48px;
+  background-attachment: fixed;
   color: var(--text-primary);
   overflow-x: clip;
+  scrollbar-color: var(--border-strong) var(--bg-inset);
+  scrollbar-width: thin;
 }
 
 h1, h2, h3, h4, p {
@@ -761,7 +774,8 @@ kbd {
   border-color: var(--border-strong);
   border-top-color: var(--border-accent-top);
   background: var(--bg-panel-elevated);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-panel);
 }
 
 .items-grid[data-layout="list"] .item-card {
