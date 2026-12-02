@@ -1,0 +1,23 @@
+{
+  "url": "https://wiki.warframe.com/api.php?action=query&titles=Lancer&prop=pageimages|extracts&pithumbsize=256&exintro=1&explaintext=1&format=json",
+  "status": 200,
+  "response": {
+    "batchcomplete": "",
+    "query": {
+      "pages": {
+        "20418": {
+          "pageid": 20418,
+          "ns": 0,
+          "title": "Lancer",
+          "thumbnail": {
+            "source": "https://wiki.warframe.com/images/LancerDE.png?51179",
+            "width": 256,
+            "height": 256
+          },
+          "pageimage": "LancerDE.png",
+          "extract": "Lancers are the most basic and prevalent form of Grineer infantry. They wield  Grakatas and occasionally throw Plasma Grenades. Although mostly inaccurate with their grenade throws, they can easily down a Warframe caught in the blast. Their armor is blue-green in color."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,285 @@
+{
+  "sourceBase": "http://content.warframe.com/PublicExport/",
+  "manifestsEn": [
+    "ExportCustoms_en.json!00_FtAAUKgb6W6tkcdqlAFUqA",
+    "ExportDrones_en.json!00_-2N+QHfciQUZhljJlrdz-w",
+    "ExportFlavour_en.json!00_R1M+MXp88DD2H7bICjbcBQ",
+    "ExportFusionBundles_en.json!00_hUiYYnklWYlkgXXWeNhmng",
+    "ExportGear_en.json!00_qpt7NDCXJLc-Km1+pY4-Ow",
+    "ExportKeys_en.json!00_R7ERo2sfH9Q+oEbNG3cztg",
+    "ExportRecipes_en.json!00_oac+LCAtIyqDxZF8Qe1ZZA",
+    "ExportRegions_en.json!00_457BHCafc9wNaxtGHmvoOw",
+    "ExportRelicArcane_en.json!00_BPSU5+RTY0mdOW9AmkGU5A",
+    "ExportResources_en.json!00_AIngbzxhVpxhDwXhkSq6bA",
+    "ExportSentinels_en.json!00_8iGr2T9MTskXt5zeKEVNmQ",
+    "ExportSortieRewards_en.json!00_Bt+LyatkTjWOKpnU6GPeng",
+    "ExportUpgrades_en.json!00_iIR9VcbRzLg4-0-6Yn7IrA",
+    "ExportWarframes_en.json!00_AIDVHigS64IrZQVY2GdWfg",
+    "ExportWeapons_en.json!00_Lp7tYn3OPr4R3amRyHcSaA",
+    "ExportManifest.json!00_y10Y6QId+-io-dCB3GMEmg"
+  ],
+  "manifestsPt": [
+    "ExportCustoms_pt.json!00_ORki4Uuq4RvIVgmzBTreOw",
+    "ExportDrones_pt.json!00_bBz+-fGiD8Q6BDpOMUX0CQ",
+    "ExportFlavour_pt.json!00_KExTlTrFzajW888W9iiMUw",
+    "ExportFusionBundles_pt.json!00_cpt-yJWFKSbK2JrUIoWK1A",
+    "ExportGear_pt.json!00_GwFt6Gb0R-buOZlWoXsMTQ",
+    "ExportKeys_pt.json!00_tetGkGyE1kfAi0-dkRYKYw",
+    "ExportRecipes_pt.json!00_oac+LCAtIyqDxZF8Qe1ZZA",
+    "ExportRegions_pt.json!00_HlPPPucA5YAUZWFW-AUkFQ",
+    "ExportRelicArcane_pt.json!00_XzAdKr9jjgwMTjfb6O496Q",
+    "ExportResources_pt.json!00_-Ym5WZbyjTUlwqgVmnoYiQ",
+    "ExportSentinels_pt.json!00_NnEBNBa3ToJjwXx-NpcoEw",
+    "ExportSortieRewards_pt.json!00_w6yd3SW+CZwXWwg7fPMR5A",
+    "ExportUpgrades_pt.json!00_+JnLtWvv5+JoNsVv8EHuCg",
+    "ExportWarframes_pt.json!00_3wEcVOOKdCIm8ExQez1r2Q",
+    "ExportWeapons_pt.json!00_Nmm9dbdzzSWmKb8qrcghpA",
+    "ExportManifest.json!00_y10Y6QId+-io-dCB3GMEmg"
+  ],
+  "exportUpgradesTotal": 1603,
+  "exportUpgradesAllKeys": [
+    "availableChallenges",
+    "baseDrain",
+    "codexSecret",
+    "compatName",
+    "description",
+    "excludeFromCodex",
+    "fusionLimit",
+    "isUtility",
+    "levelStats",
+    "modSet",
+    "modSetValues",
+    "name",
+    "polarity",
+    "rarity",
+    "subtype",
+    "type",
+    "uniqueName",
+    "upgradeEntries"
+  ],
+  "exportUpgradesSamples": [
+    {
+      "uniqueName": "/Lotus/Upgrades/Mods/Warframe/AvatarTimeLimitIncreaseMod",
+      "name": "Intruder",
+      "polarity": "AP_UNIVERSAL",
+      "rarity": "COMMON",
+      "codexSecret": false,
+      "baseDrain": 0,
+      "fusionLimit": 0,
+      "compatName": "Parazon",
+      "type": "PARAZON",
+      "levelStats": [
+        {
+          "stats": [
+            "+8s to Hacking"
+          ]
+        }
+      ]
+    },
+    {
+      "uniqueName": "/Lotus/Weapons/Tenno/Melee/Polearms/Naginata/ShrineMaidenNaginataAugment",
+      "name": "Amanata Pressure",
+      "polarity": "AP_ATTACK",
+      "rarity": "RARE",
+      "codexSecret": false,
+      "baseDrain": 6,
+      "fusionLimit": 5,
+      "compatName": "Amanata",
+      "type": "MELEE",
+      "description": [
+        "When Combo Multiplier reaches 8x, Heavy attacks apply a random Status Effect to enemies hit."
+      ],
+      "levelStats": [
+        {
+          "stats": [
+            "+55% Melee Damage"
+          ]
+        },
+        {
+          "stats": [
+            "+110% Melee Damage"
+          ]
+        },
+        {
+          "stats": [
+            "+165% Melee Damage"
+          ]
+        },
+        {
+          "stats": [
+            "+220% Melee Damage"
+          ]
+        },
+        {
+          "stats": [
+            "+275% Melee Damage"
+          ]
+        },
+        {
+          "stats": [
+            "+330% Melee Damage"
+          ]
+        }
+      ]
+    },
+    {
+      "uniqueName": "/Lotus/Upgrades/CosmeticEnhancers/Peculiars/InflationMod",
+      "name": "Peculiar Growth",
+      "polarity": "AP_TACTIC",
+      "rarity": "UNCOMMON",
+      "codexSecret": false,
+      "baseDrain": 2,
+      "fusionLimit": 5,
+      "isUtility": true,
+      "compatName": "WARFRAME",
+      "type": "WARFRAME",
+      "levelStats": [
+        {
+          "stats": [
+            "Damaging an enemy will inflate the body part hit for 1s."
+          ]
+        },
+        {
+          "stats": [
+            "Damaging an enemy will inflate the body part hit for 2s."
+          ]
+        },
+        {
+          "stats": [
+            "Damaging an enemy will inflate the body part hit for 3s."
+          ]
+        },
+        {
+          "stats": [
+            "Damaging an enemy will inflate the body part hit for 4s."
+          ]
+        },
+        {
+          "stats": [
+            "Damaging an enemy will inflate the body part hit for 5s."
+          ]
+        },
+        {
+          "stats": [
+            "Damaging an enemy will inflate the body part hit for 6s."
+          ]
+        }
+      ]
+    }
+  ],
+  "exportRecipesSamples": [
+    {
+      "uniqueName": "/Lotus/Types/Game/FishBait/Infested/InfestedFishBaitBBlueprint",
+      "resultType": "/Lotus/Types/Game/FishBait/Infested/InfestedFishBaitB",
+      "buildPrice": 30000,
+      "buildTime": 43200,
+      "skipBuildTimePrice": 20,
+      "consumeOnUse": true,
+      "num": 1,
+      "codexSecret": false,
+      "ingredients": [
+        {
+          "ItemType": "/Lotus/Types/Game/FishBait/Infested/InfestedFishBaitA",
+          "ItemCount": 5,
+          "ProductCategory": "Consumables"
+        }
+      ],
+      "secretIngredients": []
+    },
+    {
+      "uniqueName": "/Lotus/Types/Game/FishBait/Infested/OrokinFishBaitBBlueprint",
+      "resultType": "/Lotus/Types/Game/FishBait/Infested/OrokinFishBaitB",
+      "buildPrice": 30000,
+      "buildTime": 43200,
+      "skipBuildTimePrice": 20,
+      "consumeOnUse": true,
+      "num": 1,
+      "codexSecret": false,
+      "excludeFromCodex": true,
+      "ingredients": [
+        {
+          "ItemType": "/Lotus/Types/Game/FishBait/Infested/OrokinFishBaitA",
+          "ItemCount": 5,
+          "ProductCategory": "Consumables"
+        }
+      ],
+      "secretIngredients": []
+    }
+  ],
+  "exportWarframesSamples": [
+    {
+      "uniqueName": "/Lotus/Powersuits/Archwing/SupportJetPack/SupportJetPack",
+      "name": "<ARCHWING> Amesha",
+      "parentName": "/Lotus/Types/Game/FlightJetPackItems/PlayerFlightJetPackItem",
+      "description": "Transform into a winged guardian.",
+      "health": 650,
+      "shield": 220,
+      "armor": 195,
+      "stamina": 150,
+      "power": 220,
+      "codexSecret": false,
+      "masteryReq": 0,
+      "sprintSpeed": 1.1,
+      "abilities": [
+        {
+          "abilityUniqueName": "/Lotus/Powersuits/Archwing/ArchwingAbilities/SupportDronesAbility",
+          "abilityName": "Watchful Swarm",
+          "description": "Tiny drones orbit the Warframe or an ally, and intercept enemy fire."
+        },
+        {
+          "abilityUniqueName": "/Lotus/Powersuits/Archwing/ArchwingAbilities/SupportAnchorsAbility",
+          "abilityName": "Benevolent Decoy",
+          "description": "Creates beacons that draw enemy fire, converting the damage into healing pulses."
+        },
+        {
+          "abilityUniqueName": "/Lotus/Powersuits/Archwing/ArchwingAbilities/SupportWardAbility",
+          "abilityName": "Warding Grace",
+          "description": "Renders the Warframe and nearby allies immune to Status Effects, while slowing nearby enemies."
+        },
+        {
+          "abilityUniqueName": "/Lotus/Powersuits/Archwing/ArchwingAbilities/SupportEnergyAbility",
+          "abilityName": "Vengeful Rush",
+          "description": "All damage taken is transformed into Energy, while abilities gain enhanced Range, Duration and Power. Affects the Warframe and nearby allies."
+        }
+      ],
+      "productCategory": "SpaceSuits"
+    },
+    {
+      "uniqueName": "/Lotus/Powersuits/Archwing/StealthJetPack/StealthJetPack",
+      "name": "<ARCHWING> Itzal",
+      "parentName": "/Lotus/Types/Game/FlightJetPackItems/PlayerFlightJetPackItem",
+      "description": "Designed for quick clandestine attacks, the Itzal Archwing excels at striking from the darkness of space.",
+      "health": 200,
+      "shield": 220,
+      "armor": 50,
+      "stamina": 500,
+      "power": 220,
+      "codexSecret": false,
+      "masteryReq": 0,
+      "sprintSpeed": 1.2,
+      "abilities": [
+        {
+          "abilityUniqueName": "/Lotus/Powersuits/Archwing/ArchwingAbilities/GrappleHookAbility",
+          "abilityName": "Arch Line",
+          "description": "Launch a tethered hook that either pulls enemies close, or pulls the Warframe toward any stationary objects it hooks onto."
+        },
+        {
+          "abilityUniqueName": "/Lotus/Powersuits/Archwing/ArchwingAbilities/CloakingAbility",
+          "abilityName": "Penumbra",
+          "description": "Activates a cloaking field that hides the Warframe and any nearby allies who remain stationary."
+        },
+        {
+          "abilityUniqueName": "/Lotus/Powersuits/Archwing/ArchwingAbilities/GravitationalInstabilityAbility",
+          "abilityName": "Cosmic Crush",
+          "description": "Forms a miniature black hole that sucks in all nearby objects before rupturing in a massive shock wave."
+        },
+        {
+          "abilityUniqueName": "/Lotus/Powersuits/Archwing/ArchwingAbilities/DistractionDronesAbility",
+          "abilityName": "Fighter Escort",
+          "description": "Deploys drones that fight alongside the Warframe, each detonating in a destructive blast when killed."
+        }
+      ],
+      "productCategory": "SpaceSuits"
+    }
+  ]
+}

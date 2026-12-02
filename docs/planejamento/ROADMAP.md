@@ -33,15 +33,15 @@ Nenhuma fase é considerada concluída apenas porque "compila". Cada fase possui
 
 ---
 
-### Fase 0 — Auditoria Técnica e Preparação
+### Fase 0 — Auditoria Técnica e Preparação *(Concluída — ver [FASE-0-AUDITORIA.md](file:///home/joaovt/%C3%81rea%20de%20trabalho/warframe/docs/planejamento/FASE-0-AUDITORIA.md))*
 - **Objetivo:** Documentar 100% do estado atual, medir desempenho baseline do Java e construir a régua objetiva de testes que validará o Rust.
-- **Entregas:**
-  - Auditoria das classes Java (`warframe-api`), todos os endpoints HTTP, contratos JSON, erros `409/400/404` e fluxos JS atuais (`arquivo-prime.js`, `inventario.js`, `mapa-estelar-beta/`);
-  - Medição real do Java + H2 em execução: tempo até primeira resposta `200 OK`, consumo de RAM (RSS) com catálogo carregado e tamanho do pacote;
-  - Auditoria de viabilidade das integrações externas: validação empírica de `ExportUpgrades` (campos de Mods/ranks), `wiki.warframe.com/api.php` (retratos de inimigos), `api.warframe.market/v2` e `worldState.php`;
-  - Escolha fundamentada de crates (`sqlx` vs `rusqlite`, `reqwest`, `serde`) e estratégia para o modo Web Hospedado;
-  - Suíte automatizada de **testes de paridade e contratos** rodando contra o servidor Java atual + backup completo da base antes de qualquer instalação.
-- **Gate Fase 0:** Todos os contratos documentados, benchmarks reais anotados e suíte de paridade passando 100% contra o Java.
+- **Entregas concluídas (`2026-12-02`):**
+  - Auditoria das 25 classes Java (`1.001` linhas), endpoints HTTP (`/api/catalogo`, `/api/warframes`, `/api/pecas`, `/api/reliquias`, `/api/recompensas`), contratos JSON, `ProblemDetail` `400/404/409` e fluxos JS atuais;
+  - Benchmarks reais Java + H2 (`62,39 MB` JAR, boot `3,2–3,9 s`, `VmRSS` `313–378 MB`);
+  - Auditoria empírica + fixtures offline (`tests/fixtures/`) de `PublicExport` (`ExportUpgrades` com 1.603 entradas), `Wiki API`, `warframe.market` v2 (`gameRef` mapeável 1:1 com `uniqueName`) e `WorldState`;
+  - Definição técnica fechada de crates Rust (`axum` + `rusqlite` `bundled` + `reqwest` + `directories`);
+  - Suíte automatizada de paridade ([paridade.test.mjs](file:///home/joaovt/%C3%81rea%20de%20trabalho/warframe/tests/paridade/paridade.test.mjs)) aprovada (`3/3`) contra Java + backup H2 realizado.
+- **Gate Fase 0:** Aprovado.
 
 ---
 

@@ -1,0 +1,298 @@
+{
+  "url": "https://api.warframe.com/cdn/worldState.php",
+  "status": 200,
+  "topKeys": [
+    "ActiveMissions",
+    "Alerts",
+    "BuildLabel",
+    "Conquests",
+    "ConstructionProjects",
+    "DailyDeals",
+    "Descents",
+    "EndlessXpSchedule",
+    "Events",
+    "ExperimentRecommended",
+    "FeaturedGuilds",
+    "FlashSales",
+    "ForceLogoutVersion",
+    "GlobalUpgrades",
+    "Goals",
+    "HubEvents",
+    "InGameMarket",
+    "Invasions",
+    "KnownCalendarSeasons",
+    "LibraryInfo",
+    "LiteSorties",
+    "MobileVersion",
+    "NodeOverrides",
+    "PVPActiveTournaments",
+    "PVPAlternativeModes",
+    "PVPChallengeInstances",
+    "PersistentEnemies",
+    "PrimeAccessAvailability",
+    "PrimeVaultTraders",
+    "ProjectPct",
+    "SeasonInfo",
+    "SkuSales",
+    "Sorties",
+    "SyndicateMissions",
+    "Time",
+    "Tmp",
+    "TwitchPromos",
+    "Version",
+    "VoidStorms",
+    "VoidTraders",
+    "WeeklyVaultBonusRewards",
+    "WorldSeed"
+  ],
+  "Date": null,
+  "Version": 10,
+  "BuildLabel": "2026.10.28.09.54/8e7dGXr3Omgob8q-e55qeg",
+  "Time": 1796236994,
+  "ActiveMissionsSample2": [
+    {
+      "_id": {
+        "$oid": "6b1051261b0f29f0f4303184"
+      },
+      "Region": 8,
+      "Seed": 94210,
+      "Activation": {
+        "$date": {
+          "$numberLong": "1796231462463"
+        }
+      },
+      "Expiry": {
+        "$date": {
+          "$numberLong": "1796237443492"
+        }
+      },
+      "Node": "SolNode1",
+      "MissionType": "MT_CAPTURE",
+      "Modifier": "VoidT3"
+    },
+    {
+      "_id": {
+        "$oid": "6b105162d14ba652d405ca99"
+      },
+      "Region": 12,
+      "Seed": 24664,
+      "Activation": {
+        "$date": {
+          "$numberLong": "1796231522664"
+        }
+      },
+      "Expiry": {
+        "$date": {
+          "$numberLong": "1796238696195"
+        }
+      },
+      "Node": "SolNode185",
+      "MissionType": "MT_TERRITORY",
+      "Modifier": "VoidT4",
+      "Hard": true
+    }
+  ],
+  "VoidTradersSample1": [
+    {
+      "_id": {
+        "$oid": "5d1e07a0a38e4a4fdd7cefca"
+      },
+      "Activation": {
+        "$date": {
+          "$numberLong": "1796997600000"
+        }
+      },
+      "Expiry": {
+        "$date": {
+          "$numberLong": "1797170400000"
+        }
+      },
+      "Character": "Baro'Ki Teel",
+      "Node": "MercuryHUB"
+    }
+  ],
+  "SyndicateMissionsSample1": [
+    {
+      "_id": {
+        "$oid": "6b104fc00000000000000002"
+      },
+      "Activation": {
+        "$date": {
+          "$numberLong": "1796231104753"
+        }
+      },
+      "Expiry": {
+        "$date": {
+          "$numberLong": "1796240103627"
+        }
+      },
+      "Tag": "EntratiSyndicate",
+      "Seed": 85396,
+      "Nodes": [],
+      "Jobs": [
+        {
+          "jobType": "/Lotus/Types/Gameplay/InfestedMicroplanet/Jobs/DeimosPurifyBounty",
+          "rewards": "/Lotus/Types/Game/MissionDecks/DeimosMissionRewards/TierATableBRewards",
+          "masteryReq": 0,
+          "minEnemyLevel": 5,
+          "maxEnemyLevel": 15,
+          "xpAmounts": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "jobType": "/Lotus/Types/Gameplay/InfestedMicroplanet/Jobs/DeimosCrpSurvivorBounty",
+          "rewards": "/Lotus/Types/Game/MissionDecks/DeimosMissionRewards/TierCTableBRewards",
+          "masteryReq": 1,
+          "minEnemyLevel": 15,
+          "maxEnemyLevel": 25,
+          "xpAmounts": [
+            11,
+            11,
+            11
+          ]
+        },
+        {
+          "jobType": "/Lotus/Types/Gameplay/InfestedMicroplanet/Jobs/DeimosEndlessExcavateBounty",
+          "rewards": "/Lotus/Types/Game/MissionDecks/DeimosMissionRewards/TierBTableARewards",
+          "masteryReq": 5,
+          "minEnemyLevel": 25,
+          "maxEnemyLevel": 30,
+          "endless": true,
+          "xpAmounts": [
+            14,
+            14,
+            14
+          ]
+        },
+        {
+          "jobType": "/Lotus/Types/Gameplay/InfestedMicroplanet/Jobs/DeimosGrnSurvivorBounty",
+          "rewards": "/Lotus/Types/Game/MissionDecks/DeimosMissionRewards/TierDTableARewards",
+          "masteryReq": 2,
+          "minEnemyLevel": 30,
+          "maxEnemyLevel": 40,
+          "xpAmounts": [
+            17,
+            17,
+            17,
+            26
+          ]
+        },
+        {
+          "jobType": "/Lotus/Types/Gameplay/InfestedMicroplanet/Jobs/DeimosAreaDefenseBounty",
+          "rewards": "/Lotus/Types/Game/MissionDecks/DeimosMissionRewards/TierETableARewards",
+          "masteryReq": 3,
+          "minEnemyLevel": 40,
+          "maxEnemyLevel": 60,
+          "xpAmounts": [
+            20,
+            20,
+            20,
+            20,
+            39
+          ]
+        },
+        {
+          "jobType": "/Lotus/Types/Gameplay/InfestedMicroplanet/Jobs/DeimosAssassinateBounty",
+          "rewards": "/Lotus/Types/Game/MissionDecks/DeimosMissionRewards/TierETableARewards",
+          "masteryReq": 10,
+          "minEnemyLevel": 100,
+          "maxEnemyLevel": 100,
+          "xpAmounts": [
+            25,
+            25,
+            25,
+            25,
+            50
+          ]
+        },
+        {
+          "rewards": "/Lotus/Types/Game/MissionDecks/DeimosMissionRewards/VaultBountyTierATableCRewards",
+          "masteryReq": 5,
+          "minEnemyLevel": 30,
+          "maxEnemyLevel": 40,
+          "xpAmounts": [
+            2,
+            2,
+            2,
+            4
+          ],
+          "locationTag": "ChamberB",
+          "isVault": true
+        },
+        {
+          "rewards": "/Lotus/Types/Game/MissionDecks/DeimosMissionRewards/VaultBountyTierBTableCRewards",
+          "masteryReq": 5,
+          "minEnemyLevel": 40,
+          "maxEnemyLevel": 50,
+          "xpAmounts": [
+            4,
+            4,
+            4,
+            5
+          ],
+          "locationTag": "ChamberA",
+          "isVault": true
+        },
+        {
+          "rewards": "/Lotus/Types/Game/MissionDecks/DeimosMissionRewards/VaultBountyTierCTableCRewards",
+          "masteryReq": 5,
+          "minEnemyLevel": 50,
+          "maxEnemyLevel": 60,
+          "xpAmounts": [
+            5,
+            5,
+            5,
+            7
+          ],
+          "locationTag": "ChamberC",
+          "isVault": true
+        }
+      ]
+    }
+  ],
+  "SortiesSample1": [
+    {
+      "_id": {
+        "$oid": "6b104b0e1176c9670565af4f"
+      },
+      "Activation": {
+        "$date": {
+          "$numberLong": "1796230800000"
+        }
+      },
+      "Expiry": {
+        "$date": {
+          "$numberLong": "1796317200000"
+        }
+      },
+      "Reward": "/Lotus/Types/Game/MissionDecks/SortieRewards",
+      "Seed": 2783,
+      "Boss": "SORTIE_BOSS_VOR",
+      "ExtraDrops": [],
+      "Variants": [
+        {
+          "missionType": "MT_RESCUE",
+          "modifierType": "SORTIE_MODIFIER_RADIATION",
+          "node": "SolNode226",
+          "tileset": "GrineerGalleonTileset"
+        },
+        {
+          "missionType": "MT_MOBILE_DEFENSE",
+          "modifierType": "SORTIE_MODIFIER_EXIMUS",
+          "node": "SolNode741",
+          "tileset": "GrineerFortressTileset"
+        },
+        {
+          "missionType": "MT_INTEL",
+          "modifierType": "SORTIE_MODIFIER_HAZARD_ICE",
+          "node": "SolNode31",
+          "tileset": "GrineerGalleonTileset"
+        }
+      ],
+      "Twitter": true
+    }
+  ]
+}
