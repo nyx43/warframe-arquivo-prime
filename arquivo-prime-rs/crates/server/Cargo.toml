@@ -1,0 +1,19 @@
+[package]
+name = "arquivo-prime-server"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+arquivo-prime-core = { path = "../core" }
+serde = { version = "1", features = ["derive"] }
+axum = "0.8"
+dirs = "6"
+form_urlencoded = "1"
+rusqlite = { version = "0.38", features = ["backup", "bundled"] }
+rust_decimal = { version = "1.39", default-features = false, features = ["std"] }
+serde_json = { version = "1", features = ["arbitrary_precision"] }
+sha2 = "0.10"
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "process", "time"] }
+tower-http = { version = "0.6", features = ["fs"] }
